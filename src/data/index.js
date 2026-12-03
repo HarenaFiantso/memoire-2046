@@ -43,6 +43,17 @@ export const artworkById = Object.fromEntries(artworks.map((a) => [a.id, a]))
 
 export const asset = (path) => import.meta.env.BASE_URL + String(path).replace(/^\//, '')
 
+// ---------- Treasure hunt ----------
+// One riddle per room points to an artwork. Finding it gives a letter; all letters open the chest.
+export const hunt = data.museum.hunt
+export const huntRooms = rooms.filter((r) => r.hunt)
+export const huntRoomOf = (artworkId) => huntRooms.find((r) => r.hunt.answer === artworkId) || null
+export const huntCount = (found) => huntRooms.filter((r) => found[r.id]).length
+export const huntComplete = (found) => huntRooms.length > 0 && huntRooms.every((r) => found[r.id])
+// The chest sits in a corner of the last room, facing the center.
+const lastRoom = rooms[rooms.length - 1]
+export const CHEST = { room: lastRoom, x: lastRoom.cx - 4.1, z: lastRoom.cz + 4.1, rotY: (3 * Math.PI) / 4, radius: 0.95 }
+
 // ---------- Progress ----------
 export const isUnlocked = (room, passed) => room.index === 0 || !!passed[rooms[room.index - 1].id]
 export function roomProgress(room, visited) {
@@ -151,6 +162,7 @@ export const HOST_RADIUS = 0.85 // portrait pedestal, at the center of each room
 export function canWalk(x, z, passed) {
   for (const r of rooms) {
     if (Math.abs(x - r.cx) <= ROOM / 2 - MARGIN && Math.abs(z - r.cz) <= ROOM / 2 - MARGIN) {
+      if (Math.hypot(x - CHEST.x, z - CHEST.z) < CHEST.radius) return false
       return Math.hypot(x - r.cx, z - r.cz) >= HOST_RADIUS
     }
   }
