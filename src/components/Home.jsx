@@ -52,6 +52,16 @@ export default function Home() {
             </span>
           </a>
         </li>
+        <li>
+          <a className="choice" href="#/chasse">
+            <span className="choice-icon" aria-hidden="true">🗝️</span>
+            <span className="choice-title">Chasse au trésor</span>
+            <span className="choice-text">
+              Huit énigmes, une par salle. Trouvez les œuvres qu'elles décrivent, réunissez huit lettres et ouvrez le
+              coffre. Se joue en 3D comme en visite accessible.
+            </span>
+          </a>
+        </li>
       </ul>
 
       <p className="progress-line" role="status">
