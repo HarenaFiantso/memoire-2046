@@ -7,6 +7,11 @@
       "name": "Mnémo",
       "role": "IA humanoïde, guide du musée en 2046",
       "welcome": "Bienvenue. Je suis Mnémo, votre guide venu de 2046. Vos souvenirs du futur s'effacent : visitez chaque œuvre pour les fixer, puis répondez à mon quiz pour ouvrir la salle suivante."
+    },
+    "hunt": {
+      "intro": "Huit énigmes, une par salle. Chaque énigme désigne une œuvre : ouvrez-la pour gagner une lettre. Les huit lettres forment le mot qui ouvre le coffre de la salle d'honneur.",
+      "badge": "Chasseur de souvenirs",
+      "treasure": "Le coffre s'ouvre. À l'intérieur, pas d'or : un seul mot, MÉMOIRES. Le vrai trésor du musée, ce sont les souvenirs que vous venez de fixer. Gardez-les, et racontez-les."
     }
   },
   "rooms": [
@@ -29,6 +34,11 @@
         "badge": "Pouce agile",
         "icon": "📱",
         "fragment": "Souvenir fixé : en 2046, plus personne ne dit « téléphone ». On dit simplement « mon écran »."
+      },
+      "hunt": {
+        "clue": "Je viens du monde des téléphones. En 2020, je me suis installée dans les ordinateurs : depuis, ils chauffent moins et tiennent toute la journée.",
+        "answer": "apple-m1",
+        "letter": "M"
       },
       "artworks": [
         {
@@ -125,6 +135,11 @@
         "icon": "🎮",
         "fragment": "Souvenir fixé : en 2046, les mondes virtuels se visitent en famille, comme on allait au cinéma."
       },
+      "hunt": {
+        "clue": "On m'attendait un 21 décembre. Je ne suis jamais venue, et le lendemain tout le monde s'est réveillé.",
+        "answer": "fin-du-monde-2012",
+        "letter": "É"
+      },
       "artworks": [
         {
           "id": "fin-du-monde-2012",
@@ -219,6 +234,11 @@
         "badge": "Ballon d'étoiles",
         "icon": "⚽",
         "fragment": "Souvenir fixé : en 2046, la finale se regarde en hologramme, au milieu du salon."
+      },
+      "hunt": {
+        "clue": "Vingt ans après la première, une deuxième étoile est venue se coudre sur un maillot bleu.",
+        "answer": "cdm-2018",
+        "letter": "M"
       },
       "artworks": [
         {
@@ -315,6 +335,11 @@
         "icon": "🧬",
         "fragment": "Souvenir fixé : en 2046, un vaccin se conçoit en quelques semaines, et il est partagé avec tous les pays."
       },
+      "hunt": {
+        "clue": "On m'appelle des ciseaux, mais je ne coupe ni papier ni tissu : je coupe l'ADN, à un endroit précis.",
+        "answer": "crispr",
+        "letter": "O"
+      },
       "artworks": [
         {
           "id": "crispr",
@@ -409,6 +434,11 @@
         "badge": "Esprit augmenté",
         "icon": "🤖",
         "fragment": "Souvenir fixé : en 2046, chaque élève a un tuteur IA, et les professeurs ont enfin le temps d'écouter."
+      },
+      "hunt": {
+        "clue": "Les biologistes cherchaient ma réponse depuis cinquante ans : deviner la forme d'une protéine à partir de sa formule.",
+        "answer": "alphafold",
+        "letter": "I"
       },
       "artworks": [
         {
@@ -505,6 +535,11 @@
         "icon": "🚀",
         "fragment": "Souvenir fixé : en 2046, des équipes se relaient toute l'année dans une base installée sur la Lune."
       },
+      "hunt": {
+        "clue": "Mon miroir doré s'est déplié très loin de la Terre, pour regarder la lumière des toutes premières galaxies.",
+        "answer": "james-webb",
+        "letter": "R"
+      },
       "artworks": [
         {
           "id": "fusee-reutilisable",
@@ -600,6 +635,11 @@
         "icon": "⏳",
         "fragment": "Souvenir fixé : le futur n'est pas écrit. Ce que vous avez vu en 2046 est une possibilité, pas une promesse."
       },
+      "hunt": {
+        "clue": "Je promets de faire sur Terre ce qui fait briller le Soleil.",
+        "answer": "fusion",
+        "letter": "E"
+      },
       "artworks": [
         {
           "id": "hologramme",
@@ -694,6 +734,11 @@
         "badge": "Nuitudiant d'honneur",
         "icon": "🌙",
         "fragment": "Tous vos souvenirs sont fixés. Le musée est complet. Il ne reste plus qu'à construire l'avenir que vous avez aperçu."
+      },
+      "hunt": {
+        "clue": "Je dure une seule nuit, du coucher au lever du soleil, et vous êtes en train de me vivre.",
+        "answer": "ndi-2026",
+        "letter": "S"
       },
       "artworks": [
         {
