@@ -3,6 +3,7 @@ import Visit2D from './accessible/Visit2D.jsx'
 import Credits from './components/Credits.jsx'
 import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
+import Hunt from './components/Hunt.jsx'
 import Settings from './components/Settings.jsx'
 import Subtitles from './components/Subtitles.jsx'
 import { useRoute } from './lib/router.js'
@@ -38,6 +39,8 @@ export default function App() {
     )
   } else if (parts[0] === 'visite') {
     page = <Visit2D parts={parts.slice(1)} />
+  } else if (parts[0] === 'chasse') {
+    page = <Hunt />
   } else if (parts[0] === 'credits') {
     page = <Credits />
   } else {
