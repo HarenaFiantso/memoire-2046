@@ -5,7 +5,8 @@ import ListenButton from '../components/ListenButton.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Poster from '../components/Poster.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
+import { huntCount, huntRooms, isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
+import { KEYS } from '../data/narration.js'
 import { useStore } from '../state/store.js'
 
 export default function Visit2D({ parts }) {
@@ -99,6 +100,9 @@ function RoomPage({ room }) {
   const passed = useStore((s) => !!s.passed[room.id])
   const p = roomProgress(room, visited)
   const next = nextRoom(room)
+  const huntActive = useStore((s) => s.hunt.active)
+  const clueFound = useStore((s) => !!s.hunt.found[room.id])
+  const letters = useStore((s) => huntCount(s.hunt.found))
   return (
     <div className="page" style={{ '--c': room.color }}>
       <Crumbs room={room} />
@@ -106,6 +110,30 @@ function RoomPage({ room }) {
       <p className="room-period">{room.period}</p>
       <p className="lead">{room.intro}</p>
       <ListenButton text={room.intro} id={`intro-${room.id}`} label="Écouter la présentation" />
+
+      {huntActive && room.hunt && (
+        <section className="hunt-box" aria-labelledby="enigme-titre">
+          <h2 id="enigme-titre">
+            <span aria-hidden="true">🗝️</span> L'énigme de la salle
+          </h2>
+          <p className="hunt-clue">« {room.hunt.clue} »</p>
+          {clueFound ? (
+            <p className="hunt-found">
+              <span aria-hidden="true">✔</span> Énigme résolue : lettre <strong>{room.hunt.letter}</strong>.
+            </p>
+          ) : (
+            <>
+              <p>Ouvrez l'œuvre que décrit l'énigme pour gagner une lettre.</p>
+              <ListenButton text={room.hunt.clue} id={KEYS.clue(room.id)} label="Écouter l'énigme" />
+            </>
+          )}
+          <p>
+            <a href="#/chasse">
+              Chasse au trésor : {letters} lettre{letters > 1 ? 's' : ''} sur {huntRooms.length}
+            </a>
+          </p>
+        </section>
+      )}
 
       <h2>Les œuvres</h2>
       <ul className="art-grid">
