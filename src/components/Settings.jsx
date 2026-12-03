@@ -4,18 +4,26 @@ import Modal from './Modal.jsx'
 const SCALES = [1, 1.15, 1.3, 1.5, 1.75]
 
 export default function Settings() {
+  const setSettingsOpen = useStore((s) => s.setSettingsOpen)
+  return (
+    <Modal onClose={() => setSettingsOpen(false)} labelledBy="reglages-titre">
+      <h2 id="reglages-titre">Réglages d'accessibilité</h2>
+      <SettingsForm />
+    </Modal>
+  )
+}
+
+// The bare form: it also serves as a tab in the 3D pause menu.
+export function SettingsForm({ Sub = 'h3' }) {
   const settings = useStore((s) => s.settings)
   const setSetting = useStore((s) => s.setSetting)
-  const setSettingsOpen = useStore((s) => s.setSettingsOpen)
   const unlockAll = useStore((s) => s.unlockAll)
   const resetProgress = useStore((s) => s.resetProgress)
   const reduced = useReducedMotion()
   const scaleIndex = Math.max(0, SCALES.indexOf(settings.textScale))
 
   return (
-    <Modal onClose={() => setSettingsOpen(false)} labelledBy="reglages-titre">
-      <h2 id="reglages-titre">Réglages d'accessibilité</h2>
-
+    <>
       <div className="setting">
         <p id="taille-label" className="setting-label">
           Taille du texte : {Math.round(settings.textScale * 100)} %
@@ -68,7 +76,15 @@ export default function Settings() {
         </select>
       </label>
 
-      <h3>Progression</h3>
+      <label className="setting">
+        <span className="setting-label">Vue de la visite 3D</span>
+        <select value={settings.view} onChange={(e) => setSetting('view', e.target.value)}>
+          <option value="rpg">Vue RPG : caméra derrière le personnage</option>
+          <option value="fps">Première personne : à travers ses yeux</option>
+        </select>
+      </label>
+
+      <Sub>Progression</Sub>
       <div className="actions">
         <button type="button" className="btn" onClick={unlockAll}>
           Tout débloquer (mode démo)
@@ -77,6 +93,6 @@ export default function Settings() {
           Recommencer la visite
         </button>
       </div>
-    </Modal>
+    </>
   )
 }
