@@ -1,14 +1,19 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect } from 'react'
 import ArtworkSheet from '../components/ArtworkSheet.jsx'
-import HuntPanel from '../components/HuntPanel.jsx'
+import MiningPanel from '../components/MiningPanel.jsx'
 import Modal from '../components/Modal.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { artworkById, EYE, isUnlocked, roomById } from '../data/index.js'
+import { artworkById, EYE, roomById } from '../data/index.js'
+import { npcById } from '../data/npcs.js'
 import { stop } from '../lib/speech.js'
 import { useStore } from '../state/store.js'
+import Briefing from './Briefing.jsx'
+import Dialogue from './Dialogue.jsx'
+import './hud.css'
 import Hud from './Hud.jsx'
+import PauseMenu from './PauseMenu.jsx'
 import { player, teleportTo } from './playerState.js'
 import Scene from './Scene.jsx'
 
@@ -17,16 +22,18 @@ export default function Museum3D() {
   const quizRoomId = useStore((s) => s.quizRoomId)
   const closeArtwork = useStore((s) => s.closeArtwork)
   const closeQuiz = useStore((s) => s.closeQuiz)
-  const huntOpen = useStore((s) => s.huntOpen)
-  const setHuntOpen = useStore((s) => s.setHuntOpen)
-  const passed = useStore((s) => s.passed)
+  const menu = useStore((s) => s.menu)
+  const briefing = useStore((s) => s.briefing)
+  const talk = useStore((s) => s.talk)
+  const mining = useStore((s) => s.mining)
+  const setMining = useStore((s) => s.setMining)
   const artwork = activeArtworkId ? artworkById[activeArtworkId] : null
   const quizRoom = quizRoomId ? roomById[quizRoomId] : null
 
   // Close anything left open when leaving the 3D visit.
   useEffect(
     () => () => {
-      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null, huntOpen: false })
+      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null, nearNpc: null, nearThing: null, menu: null, talk: null, mining: false })
       document.body.style.cursor = ''
     },
     [],
@@ -36,9 +43,12 @@ export default function Museum3D() {
     <div className="stage">
       <PageHeading title="Visite en 3D" className="sr-only" />
       <p className="sr-only">
-        Musée en trois dimensions. Touches Z, Q, S, D ou flèches pour se déplacer, touche E pour ouvrir l'œuvre la plus
-        proche. Le plan du musée, le quiz et la chasse au trésor sont accessibles avec la touche Tabulation. Le même contenu existe en{' '}
-        <a href="#/visite">visite accessible</a>.
+        Musée en trois dimensions. La visite commence dehors, sur le parvis, au coucher du soleil. Touches Z, Q, S, D ou
+        flèches pour se déplacer, touche E pour agir : parler à un personnage, ouvrir l'œuvre la plus proche ou le quiz.
+        Devant un tableau : L pour l'écouter, F pour le photographier, R pour redresser son cadre. Touche V pour changer
+        de vue, M pour la carte, Échap pour le menu : progression, quêtes, chasse au trésor, réglages. L'objectif, le
+        radar et le menu sont aussi accessibles avec la touche Tabulation. Le même contenu existe en{' '}
+        <a href="#/visite">visite accessible</a>, et les <a href="#/quetes">quêtes annexes</a> aussi.
       </p>
       <Canvas
         className="stage-canvas"
@@ -47,7 +57,7 @@ export default function Museum3D() {
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         tabIndex={0}
         role="application"
-        aria-label="Vue 3D du musée. Utilisez les touches Z Q S D ou les flèches pour vous déplacer."
+        aria-label="Vue 3D du musée. Utilisez les touches Z Q S D ou les flèches pour vous déplacer, E pour agir."
       >
         <Scene />
       </Canvas>
@@ -88,35 +98,14 @@ export default function Museum3D() {
           />
         </Modal>
       )}
-      {huntOpen && (
-        <Modal
-          onClose={() => {
-            stop()
-            setHuntOpen(false)
-          }}
-          labelledBy="chasse-titre"
-          wide
-        >
-          <HuntPanel
-            headingProps={{ id: 'chasse-titre' }}
-            renderGo={(room) =>
-              isUnlocked(room, passed) ? (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    stop()
-                    setHuntOpen(false)
-                    teleportTo(room)
-                  }}
-                >
-                  Aller à la salle {room.number}
-                </button>
-              ) : null
-            }
-          />
+      {talk && <Dialogue key={talk} npc={npcById[talk]} />}
+      {mining && (
+        <Modal onClose={() => setMining(false)} labelledBy="mine-titre" wide>
+          <MiningPanel headingProps={{ id: 'mine-titre' }} />
         </Modal>
       )}
+      {menu && <PauseMenu />}
+      {briefing && <Briefing />}
     </div>
   )
 }
