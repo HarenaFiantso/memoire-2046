@@ -8,6 +8,8 @@ En bonus, une chasse au trésor : une énigme par salle désigne une œuvre, cha
 
 La visite commence dehors, sur un parvis au coucher du soleil. Cinq personnages de fiction y attendent, et dans la salle 1 : Mnémo le guide, Nour, Basile, Inès et Maël. Chacun parle avec sa propre voix et quatre d'entre eux confient une quête annexe : miner 2 046 satoshis sans saturer le réseau électrique, redresser trois cadres penchés, photographier cinq œuvres, allumer les quatre lanternes du parvis.
 
+Dans chaque salle, un projecteur holographique montre la personnalité qui garde la salle ou sa réussite : de vrais extraits vidéo sous licence libre (Kylian Mbappé au stade, Elon Musk en conférence, une boucle de Beeple, le vaccin à ARN messager, une protéine prédite par AlphaFold), ou la photo du portrait quand aucune vidéo libre n'existe. Aucune vidéo ni aucune voix d'une personne réelle n'est fabriquée.
+
 L'interface reprend les codes d'un jeu de rôle en monde ouvert : écran titre, vue à la troisième personne derrière son personnage, dialogues à choix, objectif en cours, radar, menu pause à onglets, bandeau « Mission réussie ». Les couleurs sont volontairement sobres : du noir, du blanc cassé et un seul doré.
 
 ## Lancer le projet
@@ -55,6 +57,7 @@ public/
   draco/                 décodeur Draco servi en local (pas de CDN)
   images/                photos des œuvres et portraits (Wikimedia Commons)
   textures/              parquet, plâtre, marbre (Poly Haven, CC0)
+  videos/                extraits muets des hologrammes (Wikimedia Commons) et leur image fixe
   audio/                 voix Google : MP3 + manifest.json (créés par `npm run audio`)
 scripts/
   generate-audio.mjs     appelle Google Cloud Text-to-Speech (une voix par personnage)
@@ -73,6 +76,7 @@ src/
     narration.js         textes lus par le guide (partagé avec scripts/generate-audio.mjs)
     plan.js              géométrie : formes des salles, parvis, murs, volumes (aussi lu par Blender)
     npcs.js              personnages, voix, dialogues, quêtes annexes, règles du minage
+    holograms.js         hologramme de chaque salle : vidéo ou photo, description, crédit
     index.js             plan du musée, portes, murs, collisions, progression
     objective.js         l'objectif en cours dans une salle (œuvres, quiz, porte suivante)
   state/store.js         état global (zustand + localStorage)
@@ -93,6 +97,7 @@ src/
     Quests.jsx           page des quêtes annexes (#/quetes)
     QuestsPanel.jsx      personnages, quêtes, album photo (page 2D et rubrique du menu pause en 3D)
     MiningPanel.jsx      ferme de minage : miner, acheter, jauge d'énergie
+    HoloPanel.jsx        hologramme d'une salle : vidéo ou photo, description, crédit (2D et 3D)
     NpcFace.jsx, Toast.jsx   visage d'un personnage, message bref (« Quête terminée »)
     Modal, Poster, ListenButton, Subtitles, Header, Mnemo, PageHeading
   accessible/Visit2D.jsx visite accessible : plan, salle, œuvre, quiz
@@ -102,6 +107,7 @@ src/
     World.jsx            ciel du soir, parvis, lanternes, décor de secours si le GLB manque
     Characters.jsx       personnages, ferme de minage, avatar du visiteur
     Dialogue.jsx         dialogue avec un personnage : texte, voix, choix
+    Hologram.jsx         projecteurs holographiques : vidéo en texture, teinte et lignes de balayage
     actions.js           actions possibles là où on se trouve (clavier et boutons)
     materials.js         matériaux PBR et textures
     Player.jsx           déplacement clavier / souris / tactile, collisions, caméra RPG ou première personne
@@ -207,7 +213,8 @@ Une œuvre sans entrée garde son affiche dessinée par le site. Une salle sans 
 | Radar (en bas à gauche, en haut à droite sur mobile) | forme des salles et du parvis, œuvres à voir en doré, personnages en losange, portes ouvertes en vert, prochaine étape entourée d'un anneau doré. Un clic ouvre la carte |
 | Anneau doré au sol | la prochaine étape : la grande porte, le portrait du quiz, puis la porte suivante |
 | Personnages | un anneau au sol, une plaque à leur nom et un repère au-dessus de la tête : `!` quête à prendre, `…` en cours, `✓` terminée |
-| Actions (en bas) | ce qu'on peut faire là où on est : parler, lire la fiche, écouter, photographier, redresser un cadre, allumer une lanterne, ouvrir la ferme de minage |
+| Projecteur holographique | un par salle, dans un angle : l'extrait joue quand on est dans la salle. E ou un clic ouvre la vidéo, sa description et son crédit |
+| Actions (en bas) | ce qu'on peut faire là où on est : parler, lire la fiche, écouter, photographier, redresser un cadre, allumer une lanterne, ouvrir la ferme de minage, regarder l'hologramme |
 | Menu pause | carte et téléportation (parvis compris), progression, quêtes, chasse au trésor, commandes, réglages |
 
 Touches : ZQSD ou flèches pour se déplacer, E pour l'action principale (parler, lire la fiche, répondre au quiz), L pour écouter l'œuvre, F pour la photographier, R pour redresser un cadre, V pour changer de vue, M pour la carte, Échap ou P pour le menu. Chaque action a aussi son bouton : tout reste accessible avec Tab et sur écran tactile.
@@ -222,6 +229,24 @@ Touches : ZQSD ou flèches pour se déplacer, E pour l'action principale (parler
 | Maël, jardinier | parvis | allumer les 4 lanternes | Allumeur du soir |
 
 La ferme de minage est un petit jeu de gestion : on clique pour miner, on achète des cartes graphiques (plus par clic) et des machines (production chaque seconde), et chaque achat consomme de l'électricité. Si la consommation dépasse la capacité, la production est divisée par deux : il faut des panneaux solaires. Les machines continuent de miner pendant la visite. Rien n'est réellement miné : c'est un compteur dans le navigateur, sans calcul ni réseau.
+
+### Hologrammes
+
+`src/data/holograms.js` décrit l'hologramme de chaque salle. Avec un champ `video`, le projecteur joue l'extrait ; sans, il projette le portrait de la salle.
+
+| Salle | Hologramme | Source |
+|---|---|---|
+| 1 | photo de Steve Jobs en 1984 | portrait déjà crédité |
+| 2 | boucle animée « Crysblast » de Beeple | vidéo, CC BY 3.0 |
+| 3 | Kylian Mbappé au stade, 2025 | vidéo, CC BY-SA 4.0 |
+| 4 | animation du vaccin à ARN messager (pour Katalin Karikó) | vidéo, CC BY-SA 4.0 |
+| 5 | protéine prédite par AlphaFold (pour Demis Hassabis) | vidéo, CC BY 4.0 |
+| 6 | Elon Musk en conférence | vidéo, CC BY 2.0 |
+| 7 et 8 | photo du robot Sophia, photo des étudiants | portraits déjà crédités |
+
+Il n'existe pas de vidéo libre de droits de Steve Jobs, Katalin Karikó ni Demis Hassabis : le musée montre leur photo ou leur réussite plutôt que d'inventer des images.
+
+Pour ajouter un extrait : le déposer dans `public/videos/` en MP4 H.264 sans piste son (moins de 600 Ko, 10 secondes au plus) avec une image fixe en JPEG, puis remplir `video`, `poster`, `aspect`, `seconds`, `description` et `credit` dans `holograms.js`. Seulement des vidéos sous licence libre, et jamais de vidéo générée d'une personne réelle. Le crédit apparaît tout seul dans la page `#/credits` ; le reporter aussi dans `docs/CREDITS.md`.
 
 Personnages, dialogues, quêtes et réglages du minage sont dans `src/data/npcs.js`. Les quêtes se jouent en entier dans la page `#/quetes`, sans la 3D.
 
@@ -242,7 +267,7 @@ Pour la voix de Google Cloud Text-to-Speech, la même sur tous les appareils :
 
 3. Lancer `npm run audio`.
 
-Le script écrit un MP3 par texte dans `public/audio/` (82 textes, environ 21 600 caractères, dont les 24 répliques des personnages), et le site les lit à la place de la voix du navigateur. Chaque personnage reçoit une voix Google différente, de la même famille que celle du guide. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
+Le script écrit un MP3 par texte dans `public/audio/` (90 textes, environ 24 000 caractères, dont les 24 répliques des personnages et les 8 descriptions d'hologrammes), et le site les lit à la place de la voix du navigateur. Chaque personnage reçoit une voix Google différente, de la même famille que celle du guide. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
 
 Option : `GOOGLE_TTS_VOICE=fr-FR-Neural2-A` dans `.env.local` impose une voix. Par défaut le script prend la plus naturelle disponible (Chirp 3 HD, puis Studio, Neural2, WaveNet).
 
@@ -253,6 +278,7 @@ Option : `GOOGLE_TTS_VOICE=fr-FR-Neural2-A` dans `.env.local` impose une voix. P
 - Le radar, le nom de salle animé et l'anneau au sol sont des aides visuelles : la même information est écrite dans l'objectif et annoncée aux lecteurs d'écran. Avec les animations réduites, le radar garde le nord en haut et ne tourne plus.
 - Personnages et quêtes : la page `#/quetes` donne les mêmes personnages, les mêmes répliques (à lire ou à écouter) et les mêmes quêtes que la 3D, avec un bouton pour chaque geste (redresser un cadre, allumer une lanterne, miner). Le parvis y est décrit en texte. L'album d'Inès affiche chaque photo avec son texte alternatif.
 - Dialogues : le texte s'écrit lettre à lettre à l'écran, mais il est donné en entier, tout de suite, aux lecteurs d'écran. Avec les animations réduites il s'affiche d'un coup. Un bouton « Afficher tout le texte » existe dans tous les cas.
+- Hologrammes : les extraits sont muets et ne portent aucune information qui ne soit pas écrite. Chaque hologramme a une description en texte, que Mnémo peut lire, dans la fenêtre de la 3D et dans la page de la salle en visite accessible. La vidéo a ses commandes (lecture, pause). Elle ne démarre pas seule dans la visite accessible, ni nulle part avec les animations réduites : en 3D le projecteur montre alors une image fixe.
 - Animations GSAP (entrée des cartes, inclinaison au survol, flash de la photo) : elles ne portent aucune information et sont coupées avec les animations réduites.
 - Couleur : un seul doré sur fond sombre. Aucun état n'est donné par la couleur seule (les repères `!`, `…`, `✓` et les libellés disent la même chose).
 - Réglages : taille du texte (100 à 175 %), contraste élevé, animations réduites, sous-titres, vitesse de la voix.

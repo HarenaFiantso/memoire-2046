@@ -58,6 +58,7 @@ Si le temps manque, sauter l'étape 4 ou l'étape 7.
 2. « Jouer en 3D » : écran de départ (but et commandes), puis « Commencer la visite ». On arrive sur le parvis, en vue RPG. Parler à Mnémo (E) : sa voix, le texte, les choix. Allumer une lanterne en passant.
 3. Entrer par la grande porte. Montrer la salle à pans coupés, l'objectif en haut à gauche et le radar : les œuvres floues y sont en doré. Devant un tableau : E pour la fiche avec la lecture surlignée, F pour le photographier, R pour redresser le cadre penché.
 4. Parler à Nour, ouvrir sa ferme de minage : quelques clics, un achat, la jauge d'énergie qui sature. Dire en une phrase ce que ça raconte (le coût en électricité).
+   En passant, montrer le projecteur holographique de la salle : E ouvre l'extrait, sa description et son crédit (salle 3 pour Mbappé, salle 6 pour Elon Musk).
 5. Suivre l'anneau doré jusqu'au portrait, réussir le quiz : bandeau « Mission réussie », puis la porte s'ouvre.
 6. Touche M : la carte. Réglages, « Tout débloquer (mode démo) », se téléporter salle 7, montrer le bandeau « Projection ».
 7. Touche Échap, rubrique « Chasse » : lancer la chasse, lire l'énigme de la salle 1, ouvrir « La puce Apple M1 » et montrer la lettre gagnée.
