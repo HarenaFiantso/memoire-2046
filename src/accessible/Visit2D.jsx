@@ -1,12 +1,13 @@
 // The same visit as the 3D one, as plain HTML pages.
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import ArtworkSheet from '../components/ArtworkSheet.jsx'
 import ListenButton from '../components/ListenButton.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Poster from '../components/Poster.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { huntCount, huntRooms, isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
+import { asset, huntCount, huntRooms, isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
 import { KEYS } from '../data/narration.js'
+import { useStagger, useTilt } from '../lib/motion.js'
 import { useStore } from '../state/store.js'
 
 export default function Visit2D({ parts }) {
@@ -47,6 +48,10 @@ function RoomList() {
   const passed = useStore((s) => s.passed)
   const visited = useStore((s) => s.visited)
   const done = rooms.every((r) => passed[r.id])
+  // Cards: staggered entrance for all, tilt only for the ones that can be opened.
+  const gridRef = useRef(null)
+  useStagger(gridRef)
+  useTilt(gridRef, [], 'a[data-card]')
   return (
     <div className="page">
       <PageHeading title="Plan du musée" />
@@ -54,8 +59,14 @@ function RoomList() {
         Huit salles à parcourir dans l'ordre. Dans chaque salle : visitez les œuvres, puis réussissez le quiz pour ouvrir
         la suivante.
       </p>
-      {done && <p className="reward reward-title">🌙 Musée complet : tous vos souvenirs du futur sont fixés.</p>}
-      <ol className="room-list">
+      {done && (
+        <div className="passed">
+          <p className="passed-kicker">Les huit salles</p>
+          <p className="passed-title grad-text">Musée terminé</p>
+          <p>Tous vos souvenirs du futur sont fixés.</p>
+        </div>
+      )}
+      <ol className="room-list" ref={gridRef}>
         {rooms.map((room) => {
           const open = isUnlocked(room, passed)
           const p = roomProgress(room, visited)
@@ -64,28 +75,43 @@ function RoomList() {
             : open
               ? `${p.seen} œuvre${p.seen > 1 ? 's' : ''} vue${p.seen > 1 ? 's' : ''} sur ${p.total}`
               : `Verrouillée : réussissez le quiz de la salle ${room.number - 1}`
+          const shot = room.artworks.find((a) => a.image)
           const inner = (
             <>
+              <span className="room-shot" aria-hidden="true">
+                {shot && <img src={asset(shot.image)} alt="" loading="lazy" />}
+              </span>
               <span className="room-num" aria-hidden="true">
-                {open ? (passed[room.id] ? room.reward.icon : room.number) : '🔒'}
+                {open ? room.number : '🔒'}
               </span>
               <span className="room-text">
                 <span className="room-name">
-                  Salle {room.number} · {room.name}
+                  <span className="sr-only">Salle {room.number} · </span>
+                  {room.name}
                 </span>
                 <span className="room-period">{room.period}</span>
-                <span className="room-status">{status}</span>
+                <span className="room-status">
+                  {passed[room.id] && <span aria-hidden="true">{room.reward.icon} </span>}
+                  {status}
+                </span>
+                {open && (
+                  <span className="bar" aria-hidden="true" style={{ '--v': passed[room.id] ? 1 : p.seen / p.total }}>
+                    <span />
+                  </span>
+                )}
               </span>
             </>
           )
           return (
             <li key={room.id} style={{ '--c': room.color }}>
               {open ? (
-                <a className="room-card" href={`#/visite/${room.id}`}>
+                <a className="room-card" data-card href={`#/visite/${room.id}`}>
                   {inner}
                 </a>
               ) : (
-                <div className="room-card is-locked">{inner}</div>
+                <div className="room-card is-locked" data-card>
+                  {inner}
+                </div>
               )}
             </li>
           )
@@ -103,11 +129,17 @@ function RoomPage({ room }) {
   const huntActive = useStore((s) => s.hunt.active)
   const clueFound = useStore((s) => !!s.hunt.found[room.id])
   const letters = useStore((s) => huntCount(s.hunt.found))
+  // Artwork cards replay their entrance when the room changes.
+  const artRef = useRef(null)
+  useStagger(artRef, [room.id])
+  useTilt(artRef, [room.id])
   return (
     <div className="page" style={{ '--c': room.color }}>
       <Crumbs room={room} />
-      <PageHeading title={`Salle ${room.number} · ${room.name}`} />
-      <p className="room-period">{room.period}</p>
+      <div className="room-head">
+        <PageHeading title={`Salle ${room.number} · ${room.name}`} />
+        <p className="room-period">{room.period}</p>
+      </div>
       <p className="lead">{room.intro}</p>
       <ListenButton text={room.intro} id={`intro-${room.id}`} label="Écouter la présentation" />
 
@@ -136,10 +168,10 @@ function RoomPage({ room }) {
       )}
 
       <h2>Les œuvres</h2>
-      <ul className="art-grid">
+      <ul className="art-grid" ref={artRef}>
         {room.artworks.map((a) => (
           <li key={a.id}>
-            <a className="art-card" href={`#/visite/${room.id}/${a.id}`}>
+            <a className="art-card" data-card href={`#/visite/${room.id}/${a.id}`}>
               <Poster artwork={a} room={room} faded={!visited[a.id]} decorative />
               <span className="art-title">{a.title}</span>
               <span className="art-year">
