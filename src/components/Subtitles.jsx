@@ -6,14 +6,14 @@ import Mnemo from './Mnemo.jsx'
 // Hidden while a sheet, quiz or settings modal is open: the text is already on screen.
 export default function Subtitles() {
   const enabled = useStore((s) => s.settings.subtitles)
-  const inDialog = useStore((s) => !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen || s.huntOpen)
-  const { speaking, sentence } = useSpeech()
+  const inDialog = useStore((s) => !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen || !!s.menu || !!s.talk)
+  const { speaking, sentence, speaker } = useSpeech()
   if (!enabled || !speaking || !sentence || inDialog) return null
   return (
-    <aside className="subtitles" aria-label="Sous-titres du guide">
-      <Mnemo size={40} />
+    <aside className="subtitles" aria-label="Sous-titres">
+      {!speaker && <Mnemo size={40} />}
       <p>
-        <strong>{museum.guide.name} : </strong>
+        <strong>{speaker || museum.guide.name} : </strong>
         {sentence}
       </p>
       <button type="button" className="btn btn-ghost" onClick={stop}>
