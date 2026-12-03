@@ -75,11 +75,11 @@ export default function HuntPanel({ Heading = 'h2', headingProps = {}, Sub = 'h3
               </button>
             )}
             {state.opened && (
-              <div className="reward">
-                <p className="reward-icon" aria-hidden="true">
-                  🗝️
+              <div className="passed">
+                <p className="passed-kicker">
+                  <span aria-hidden="true">🗝️</span> Badge : {hunt.badge}
                 </p>
-                <p className="reward-title">Trésor trouvé · Badge : {hunt.badge}</p>
+                <p className="passed-title grad-text">Trésor trouvé</p>
                 <p>{hunt.treasure}</p>
                 <ListenButton text={hunt.treasure} id={KEYS.treasure} label="Écouter Mnémo" />
               </div>
