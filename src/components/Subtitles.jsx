@@ -1,0 +1,24 @@
+import { museum } from '../data/index.js'
+import { stop, useSpeech } from '../lib/speech.js'
+import { useStore } from '../state/store.js'
+import Mnemo from './Mnemo.jsx'
+
+// Hidden while a sheet, quiz or settings modal is open: the text is already on screen.
+export default function Subtitles() {
+  const enabled = useStore((s) => s.settings.subtitles)
+  const inDialog = useStore((s) => !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen)
+  const { speaking, sentence } = useSpeech()
+  if (!enabled || !speaking || !sentence || inDialog) return null
+  return (
+    <div className="subtitles">
+      <Mnemo size={40} />
+      <p>
+        <strong>{museum.guide.name} : </strong>
+        {sentence}
+      </p>
+      <button type="button" className="btn btn-ghost" onClick={stop}>
+        <span aria-hidden="true">⏹</span> <span className="sr-only">Arrêter la lecture</span>
+      </button>
+    </div>
+  )
+}
