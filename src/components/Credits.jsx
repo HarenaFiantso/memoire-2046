@@ -1,4 +1,5 @@
-import { artworkById, images, rooms } from '../data/index.js'
+import { holoCredits } from '../data/holograms.js'
+import { artworkById, images, roomById, rooms } from '../data/index.js'
 import { useSpeech } from '../lib/speech.js'
 import PageHeading from './PageHeading.jsx'
 
@@ -50,6 +51,41 @@ export default function Credits() {
           </div>
         </>
       )}
+      <h2>Vidéos des hologrammes</h2>
+      <p>
+        Les extraits projetés dans les salles viennent de Wikimedia Commons, sous licence libre. Ils ont été raccourcis,
+        réduits et rendus muets. Aucune vidéo ni aucune voix d'une personne réelle n'a été fabriquée.
+      </p>
+      <div className="table-scroll">
+        <table className="credits-table">
+          <thead>
+            <tr>
+              <th scope="col">Vidéo</th>
+              <th scope="col">Auteur</th>
+              <th scope="col">Licence</th>
+              <th scope="col">Modifications</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {holoCredits.map((c) => (
+              <tr key={c.roomId}>
+                <th scope="row">
+                  {c.label} (salle {roomById[c.roomId]?.number})
+                </th>
+                <td>{c.author}</td>
+                <td>{c.license}</td>
+                <td>{c.changes}</td>
+                <td>
+                  <a href={c.source} target="_blank" rel="noreferrer">
+                    Voir la source<span className="sr-only"> de « {c.label} » (nouvel onglet)</span>
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <h2>Textures</h2>
       <p>
         Parquet, plâtre et marbre : <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven</a>,

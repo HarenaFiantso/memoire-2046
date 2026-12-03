@@ -44,6 +44,20 @@ Toutes les images du musée « Mémoire 2046 » proviennent de Wikimedia Commons
 | Présentatrice : le robot humanoïde Sophia | ITU Pictures | CC BY 2.0 | [File:Sophia_at_the_AI_for_Good_Global_Summit_2018_(27254369347)_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Sophia_at_the_AI_for_Good_Global_Summit_2018_%2827254369347%29_%28cropped%29.jpg) |
 | Présentateurs : les étudiants | Moniruj | CC0 | [File:WTS_HACKATHON_2024.jpg](https://commons.wikimedia.org/wiki/File:WTS_HACKATHON_2024.jpg) |
 
+## Vidéos des hologrammes
+
+Les extraits projetés dans les salles proviennent de Wikimedia Commons. Ils ont été raccourcis, réduits et rendus muets. Aucune vidéo ni aucune voix d'une personne réelle n'a été fabriquée.
+
+| Salle | Vidéo | Auteur | Licence | Modifications | Source |
+|---|---|---|---|---|---|
+| 2 | CRYSBLAST (loop) | beeple | CC BY 3.0 | extrait de 10 s, réduit, son retiré | [File:CRYSBLAST_(loop).webm](https://commons.wikimedia.org/wiki/File:CRYSBLAST_(loop).webm) |
+| 3 | Kylian Mbappé, Real Madrid – Juventus, 22 octobre 2025 | SdHb | CC BY-SA 4.0 | vidéo réduite, son retiré | [File:Kylian_Mbappe_at_Real_Madrid's_UEFA_Champions_League_game…](https://commons.wikimedia.org/wiki/File:Kylian_Mbappe_at_Real_Madrid%27s_UEFA_Champions_League_game_versus_Juventus_Turin_on_22_October_2025_(video).webm) |
+| 4 | Vaccins à ARNm contre le coronavirus | SCNAT, Académie suisse des sciences naturelles | CC BY-SA 4.0 | extrait de 10 s, réduit, couleurs inversées, son retiré | [File:Vaccins_à_ARNm_contre_le_coronavirus.webm](https://commons.wikimedia.org/wiki/File:Vaccins_%C3%A0_ARNm_contre_le_coronavirus.webm) |
+| 5 | DdrC Spin Animation (prédiction AlphaFold) | Jumper et al., AlphaFold (Nature, 2021) ; AlphaFold DB, EMBL-EBI | CC BY 4.0 | vidéo réduite, couleurs inversées | [File:DdrC_Spin_Animation.webm](https://commons.wikimedia.org/wiki/File:DdrC_Spin_Animation.webm) |
+| 6 | Elon Musk, SpaceX @ RAeS (1) | Liline sur Flickr | CC BY 2.0 | extrait de 9 s, réduit, son retiré | [File:Elon_Musk,_SpaceX_@_RAeS_(1).webm](https://commons.wikimedia.org/wiki/File:Elon_Musk,_SpaceX_@_RAeS_(1).webm) |
+
+Les extraits des salles 3 et 4 sont sous CC BY-SA 4.0 : leurs versions modifiées, dans `public/videos/`, restent sous la même licence.
+
 ## Police
 
 Titres et boutons : [Barlow Condensed](https://github.com/jpt/barlow), de Jeremy Tribby, sous licence SIL Open Font License 1.1. Elle est installée avec le paquet `@fontsource/barlow-condensed` et servie par le site.
