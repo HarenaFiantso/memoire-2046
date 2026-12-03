@@ -69,7 +69,8 @@ const { voices = [] } = await call('/v1/voices', null, { languageCode: 'fr-FR' }
   console.error("Vérifie la clé, et que l'API « Cloud Text-to-Speech » est activée sur le projet.")
   process.exit(1)
 })
-const french = voices.filter((v) => v.languageCodes?.includes('fr-FR')).map((v) => v.name)
+const frenchVoices = voices.filter((v) => v.languageCodes?.includes('fr-FR'))
+const french = frenchVoices.map((v) => v.name)
 const PREFERENCE = [/Chirp3-HD/, /Chirp-HD/, /Studio/, /Neural2/, /Wavenet/, /Standard/]
 let voice = env.GOOGLE_TTS_VOICE
 if (!voice) {
@@ -79,16 +80,38 @@ if (!voice) {
   }
 }
 voice ||= 'fr-FR-Neural2-A'
-console.log(`Voix : ${voice}`)
+console.log(`Voix du guide : ${voice}`)
+
+// One voice per character: same family as the guide's, of the requested gender, and distinct
+// across characters when Google offers several. These are stock synthetic voices,
+// never an imitation of a real person.
+const family = PREFERENCE.find((p) => p.test(voice)) || /./
+const byGender = (g) => frenchVoices.filter((v) => family.test(v.name) && v.ssmlGender === g && v.name !== voice).map((v) => v.name)
+const pools = { f: byGender('FEMALE'), m: byGender('MALE') }
+function voiceFor(profile) {
+  if (!profile) return voice
+  const pool = pools[profile.gender] || []
+  return pool.length ? pool[(profile.variant || 0) % pool.length] : voice
+}
 
 const escapeXml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 // With SSML marks, Google returns the exact time of each sentence (synced subtitles).
 // Voices that reject them (Chirp, Studio) get plain text, and the site estimates the timings.
-async function synthesize(text) {
+async function synthesize(text, name = voice, profile = null) {
   const sentences = splitSentences(text)
   const audioConfig = { audioEncoding: 'MP3' }
-  const voiceConfig = { languageCode: 'fr-FR', name: voice }
+  const voiceConfig = { languageCode: 'fr-FR', name }
+  // Character pitch and rate: some voices (Chirp) reject them, so retry without.
+  if (profile) {
+    const tuned = { ...audioConfig, pitch: Math.round((profile.pitch - 1) * 12), speakingRate: profile.rate }
+    try {
+      const r = await call('/v1/text:synthesize', { input: { text }, voice: voiceConfig, audioConfig: tuned })
+      return { audio: r.audioContent }
+    } catch {
+      /* fall through without tuning */
+    }
+  }
   try {
     const ssml = `<speak>${sentences.map((s, i) => `<mark name="s${i}"/>${escapeXml(s)}`).join(' ')}</speak>`
     const r = await call('/v1beta1/text:synthesize', {
@@ -114,18 +137,19 @@ const manifest = {}
 let made = 0
 let chars = 0
 
-for (const { key, text } of items) {
+for (const { key, text, voice: profile, speaker } of items) {
   const hash = hashText(text)
   const file = `${key}.mp3`
   const old = previous[key]
-  if (old && old.hash === hash && old.voice === voice && existsSync(join(outDir, file))) {
+  const name = voiceFor(profile)
+  if (old && old.hash === hash && old.voice === name && existsSync(join(outDir, file))) {
     manifest[key] = old
     continue
   }
-  process.stdout.write(`  ${key}… `)
-  const { audio, marks } = await synthesize(text)
+  process.stdout.write(`  ${key}${speaker ? ` (${speaker}, ${name})` : ''}… `)
+  const { audio, marks } = await synthesize(text, name, profile)
   writeFileSync(join(outDir, file), Buffer.from(audio, 'base64'))
-  manifest[key] = { src: `audio/${file}`, hash, voice, ...(marks ? { marks } : {}) }
+  manifest[key] = { src: `audio/${file}`, hash, voice: name, ...(marks ? { marks } : {}) }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 1)) // save as we go
   made++
   chars += text.length

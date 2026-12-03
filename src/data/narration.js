@@ -1,5 +1,7 @@
-// Dependency-free: shared by the site and scripts/generate-audio.mjs,
+// No browser dependency: shared by the site and scripts/generate-audio.mjs,
 // so the Google voice reads exactly the same text.
+
+import { npcNarration } from './npcs.js'
 
 export function splitSentences(text) {
   return String(text)
@@ -41,5 +43,7 @@ export function narrationItems(data) {
     items.push({ key: KEYS.huntIntro, text: data.museum.hunt.intro })
     items.push({ key: KEYS.treasure, text: data.museum.hunt.treasure })
   }
+  // Character lines: each carries the voice profile of its speaker.
+  items.push(...npcNarration())
   return items
 }
