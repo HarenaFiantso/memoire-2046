@@ -98,7 +98,7 @@ export function drawSign(text, color = '#ffd24a', width = 768, height = 160) {
   canvas.width = width
   canvas.height = height
   const g = canvas.getContext('2d')
-  g.fillStyle = '#0b1030'
+  g.fillStyle = '#111216'
   g.fillRect(0, 0, width, height)
   g.strokeStyle = color
   g.lineWidth = 10
@@ -129,8 +129,8 @@ export function drawMnemoPortrait(color = '#ffd24a') {
   canvas.height = 600
   const g = canvas.getContext('2d')
   const grad = g.createLinearGradient(0, 0, 0, 600)
-  grad.addColorStop(0, '#1a2357')
-  grad.addColorStop(1, '#0b1030')
+  grad.addColorStop(0, '#2a2b31')
+  grad.addColorStop(1, '#111216')
   g.fillStyle = grad
   g.fillRect(0, 0, 480, 600)
   g.strokeStyle = color
@@ -169,7 +169,7 @@ export function drawNameplate(name, role, color = '#ffd24a') {
   canvas.width = 640
   canvas.height = 176
   const g = canvas.getContext('2d')
-  g.fillStyle = '#0b1030'
+  g.fillStyle = '#111216'
   g.fillRect(0, 0, 640, 176)
   g.strokeStyle = color
   g.lineWidth = 8

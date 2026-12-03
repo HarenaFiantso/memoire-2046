@@ -13,7 +13,7 @@ function tex(name, srgb = false) {
 }
 
 // Real-world size of one pattern in meters; UVs are derived from world position.
-export const TILE = { floor: 3.4, wall: 2.2, marble: 1.5 }
+export const TILE = { floor: 3.4, wall: 2.2, marble: 1.5, paving: 2.6 }
 
 // Box-projects UVs per face so a texture keeps the same scale everywhere,
 // on the generated museum and on the Blender GLB alike.
@@ -71,28 +71,60 @@ export function getMaterials() {
       normalScale: new THREE.Vector2(0.8, 0.8),
       envMapIntensity: 0.9,
     }),
-    ceiling: new THREE.MeshStandardMaterial({ ...plaster, color: '#1d2348', roughness: 1 }),
+    ceiling: new THREE.MeshStandardMaterial({ ...plaster, color: '#1c1d22', roughness: 1 }),
     marble: new THREE.MeshStandardMaterial({ map: marbleMap, roughnessMap: marbleRough, roughness: 0.55, envMapIntensity: 1 }),
     gold: new THREE.MeshStandardMaterial({ color: '#d9b25a', metalness: 0.85, roughness: 0.32, envMapIntensity: 1.2 }),
-    steel: new THREE.MeshStandardMaterial({ color: '#30364f', metalness: 0.8, roughness: 0.4, envMapIntensity: 1 }),
-    mat: new THREE.MeshStandardMaterial({ color: '#0d1126', roughness: 0.9 }),
+    steel: new THREE.MeshStandardMaterial({ color: '#2f3238', metalness: 0.8, roughness: 0.4, envMapIntensity: 1 }),
+    neon: new THREE.MeshBasicMaterial({ color: '#fff1d6', toneMapped: false }), // warm white skylight neon
+    // --- forecourt ---
+    paving: new THREE.MeshStandardMaterial({ map: marbleMap, roughnessMap: marbleRough, color: '#6d6f74', roughness: 0.9, envMapIntensity: 0.5 }),
+    stone: new THREE.MeshStandardMaterial({ ...plaster, color: '#a8a49b', roughness: 0.95, envMapIntensity: 0.4 }),
+    facade: new THREE.MeshStandardMaterial({ ...plaster, color: '#c4bfb4', roughness: 1, envMapIntensity: 0.4 }),
+    grass: new THREE.MeshStandardMaterial({ color: '#14181a', roughness: 1, envMapIntensity: 0.1 }),
+    wood: new THREE.MeshStandardMaterial({ color: '#3a2f27', roughness: 0.95 }),
+    leaf: new THREE.MeshStandardMaterial({ color: '#2b3d33', roughness: 1, flatShading: true }),
+    mat: new THREE.MeshStandardMaterial({ color: '#101114', roughness: 0.9 }),
     plaster,
     wall(room) {
       const key = `wall-${room.id}`
       if (!perRoom.has(key)) {
-        // plaster tinted with the room color, dark enough for the artworks to stand out
-        const color = new THREE.Color(room.color).lerp(new THREE.Color('#5a639c'), 0.5)
+        // warm grey plaster, barely tinted by the room color: the artworks carry the color
+        const color = new THREE.Color(room.color).lerp(new THREE.Color('#7d7b78'), 0.86)
         perRoom.set(key, new THREE.MeshStandardMaterial({ ...plaster, color, roughness: 1, envMapIntensity: 0.4 }))
       }
       return perRoom.get(key)
     },
     accent(room) {
       const key = `accent-${room.id}`
-      if (!perRoom.has(key)) perRoom.set(key, new THREE.MeshBasicMaterial({ color: room.color, toneMapped: false }))
+      if (!perRoom.has(key)) {
+        // the room color, softened: a trim, not a fill
+        const color = new THREE.Color(room.color).lerp(new THREE.Color('#fff1d6'), 0.45)
+        perRoom.set(key, new THREE.MeshBasicMaterial({ color, toneMapped: false }))
+      }
       return perRoom.get(key)
     },
   }
   return shared
+}
+
+// Site material for a plan material name (sol_<room>, mur_<room>, dalle_parvis...).
+// tile: pattern size when the material is textured (UVs are then recomputed).
+export function materialFor(name, roomById) {
+  const M = getMaterials()
+  const [kind, id] = String(name || '').split('_')
+  const room = roomById[id]
+  if (kind === 'sol') return { material: M.floor, tile: TILE.floor }
+  if (kind === 'mur' && room) return { material: M.wall(room), tile: TILE.wall }
+  if (kind === 'accent' && room) return { material: M.accent(room) }
+  if (id !== 'parvis') return null
+  if (kind === 'dalle') return { material: M.paving, tile: TILE.paving }
+  if (kind === 'pierre') return { material: M.stone, tile: TILE.wall }
+  if (kind === 'facade') return { material: M.facade, tile: TILE.wall }
+  if (kind === 'herbe') return { material: M.grass }
+  if (kind === 'metal') return { material: M.steel }
+  if (kind === 'bois') return { material: M.wood }
+  if (kind === 'feuillage') return { material: M.leaf }
+  return null
 }
 
 // Soft radial halo: wall light behind artworks, light particles.
