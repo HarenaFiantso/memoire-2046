@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint src",
     "preview": "vite preview",
-    "blender": "/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_museum.py",
+    "plan": "node scripts/export-plan.mjs",
+    "blender": "node scripts/export-plan.mjs && /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_museum.py",
     "audio": "node scripts/generate-audio.mjs"
   },
   "dependencies": {
