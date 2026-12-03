@@ -1,72 +1,75 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  artworkById,
-  huntComplete,
-  huntCount,
-  huntRooms,
-  isUnlocked,
-  ROOM,
-  roomById,
-  roomProgress,
-  rooms,
-} from '../data/index.js'
+import { useEffect, useRef } from 'react'
+import { artworkById, huntComplete, huntCount, huntRooms, roomById, roomProgress } from '../data/index.js'
+import { questById, quests as questList } from '../data/npcs.js'
+import { objectiveOf } from '../data/objective.js'
 import { speak } from '../lib/speech.js'
-import { prefersReduced, useStore } from '../state/store.js'
-import { input, player, teleportTo } from './playerState.js'
+import { prefersReduced, questProgress, useStore } from '../state/store.js'
+import { artworkActions, mainAction } from './actions.js'
+import { input, player } from './playerState.js'
+import Radar from './Radar.jsx'
 
 const introHeard = new Set()
+const PARVIS_COLOR = '#ffd24a'
 
 export default function Hud() {
-  const currentRoomId = useStore((s) => s.currentRoomId)
-  const nearArtworkId = useStore((s) => s.nearArtworkId)
-  const nearHost = useStore((s) => s.nearHost)
-  const visited = useStore((s) => s.visited)
-  const passed = useStore((s) => s.passed)
-  const openArtwork = useStore((s) => s.openArtwork)
-  const openQuiz = useStore((s) => s.openQuiz)
-  const room = roomById[currentRoomId]
-  const near = nearArtworkId ? artworkById[nearArtworkId] : null
+  // Everything the actions depend on: the HUD re-renders when what is within reach changes.
+  const s = useStore()
+  const { visited, passed, hunt, briefing, outside, openQuiz, openMenu, lastMenu } = s
+  const room = roomById[s.currentRoomId]
+  const near = !outside && s.nearArtworkId ? artworkById[s.nearArtworkId] : null
   const progress = roomProgress(room, visited)
   const done = !!passed[room.id]
-  const [help, setHelp] = useState(true)
-  const hunt = useStore((s) => s.hunt)
-  const setHuntOpen = useStore((s) => s.setHuntOpen)
+  const started = Object.keys(passed).length > 0 || Object.keys(visited).length > 0
+  const objective = outside
+    ? {
+        kind: 'parvis',
+        text: started ? 'Flâner sur le parvis, ou retourner au musée' : 'Entrer dans le musée',
+        detail: 'La grande porte est à l’est, sous l’enseigne',
+      }
+    : objectiveOf(room, visited, passed)
   const letters = huntCount(hunt.found)
   const chestReady = huntComplete(hunt.found) && !hunt.opened
   const clueFound = !!hunt.found[room.id]
+  const active = questList.filter((q) => s.quests.started[q.id] && !s.quests.done[q.id])
+  const main = mainAction(s)
+  const extra = near ? artworkActions(s).slice(1) : []
+  const view = s.settings.view
+  const place = outside ? 'Parvis du musée' : `Salle ${room.number} · ${room.name}`
+  const mainLabel =
+    main && main.label === 'quiz'
+      ? `${done ? 'Refaire' : 'Passer'} le quiz de ${room.host.name}`
+      : near
+        ? `Lire la fiche : ${near.title}`
+        : main?.label
 
-  // Mnémo introduces each room the first time it is entered.
+  // Mnémo introduces each room the first time it is entered (after the start screen).
   useEffect(() => {
-    if (introHeard.has(room.id)) return
+    if (briefing || outside || introHeard.has(room.id)) return
     introHeard.add(room.id)
     speak(room.intro, `intro-${room.id}`)
-  }, [room])
+  }, [room, briefing, outside])
 
   return (
     <div className="hud">
-      <div className="hud-top">
-      <section className="hud-room" style={{ '--c': room.color }} aria-label="Salle en cours">
-        <p className="hud-room-name">
-          Salle {room.number} · {room.name}
+      <section className="hud-mission" style={{ '--c': outside ? PARVIS_COLOR : room.color }} aria-label="Objectif en cours">
+        <p className="hud-kicker">{place}</p>
+        <p className="hud-label">Objectif</p>
+        <p className="hud-goal">{objective.text}</p>
+        <p className="hud-detail">
+          {objective.detail}
+          {!outside && done && <> · {room.reward.icon} badge gagné</>}
         </p>
-        <p>
-          Œuvres vues : {progress.seen}/{progress.total}
-          {done && <> · {room.reward.icon} badge gagné</>}
-        </p>
-        <button
-          type="button"
-          className={`btn${progress.complete && !done ? ' btn-primary' : ''}`}
-          onClick={() => openQuiz(room.id)}
-        >
-          {done ? 'Refaire le quiz' : progress.complete ? 'Passer le quiz' : 'Quiz (visitez d’abord les œuvres)'}
-        </button>
-        <p className="hud-host">Gardien de la salle : {room.host.name}</p>
-        {hunt.active && room.hunt && (
+        {objective.kind === 'oeuvres' && (
+          <span className="bar" aria-hidden="true" style={{ '--v': objective.ratio }}>
+            <span />
+          </span>
+        )}
+        {!outside && hunt.active && room.hunt && (
           <p className={clueFound ? 'hud-clue' : 'hud-clue hud-clue-open'}>
             <span aria-hidden="true">🗝️</span>{' '}
             {clueFound ? (
               <>
-                Énigme résolue : lettre <strong>{room.hunt.letter}</strong>
+                Énigme résolue : lettre <strong>{room.hunt.letter}</strong> · {letters}/{huntRooms.length}
               </>
             ) : (
               <>
@@ -75,61 +78,114 @@ export default function Hud() {
             )}
           </p>
         )}
-        <button
-          type="button"
-          className={`btn${chestReady ? ' btn-primary' : hunt.active ? '' : ' btn-ghost'}`}
-          onClick={() => setHuntOpen(true)}
-        >
-          <span aria-hidden="true">🗝️</span>{' '}
-          {chestReady
-            ? 'Ouvrir le coffre'
-            : hunt.active
-              ? `Chasse au trésor · ${letters}/${huntRooms.length}`
-              : 'Chasse au trésor'}
-        </button>
+        {active.length > 0 && (
+          <ul className="hud-quests" aria-label="Quêtes annexes en cours">
+            {active.map((q) => {
+              const p = questProgress(q.id, s.quests, s.mine)
+              return (
+                <li key={q.id}>
+                  <span aria-hidden="true">{questById[q.id].reward.icon}</span> {q.title}{' '}
+                  <strong>
+                    {p.value.toLocaleString('fr-FR')}/{p.total.toLocaleString('fr-FR')}
+                  </strong>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {!outside && (progress.complete || done || chestReady) && (
+          <div className="hud-actions">
+            {(progress.complete || done) && (
+              <button type="button" className={`btn${done ? '' : ' btn-primary'}`} onClick={() => openQuiz(room.id)}>
+                {done ? 'Refaire le quiz' : 'Passer le quiz'}
+              </button>
+            )}
+            {chestReady && (
+              <button type="button" className="btn btn-primary" onClick={() => openMenu('chasse')}>
+                <span aria-hidden="true">🗝️</span> Ouvrir le coffre
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
-      {help && (
-        <section className="hud-help" aria-label="Commandes">
-          <p className="only-pointer">
-            <strong>Se déplacer :</strong> ZQSD ou flèches · <strong>Regarder :</strong> glisser la souris ·{' '}
-            <strong>Ouvrir une œuvre :</strong> cliquer dessus ou touche E · <strong>Quiz :</strong> cliquer sur le
-            portrait au centre de la salle
-          </p>
-          <p className="only-touch">
-            <strong>Avancer :</strong> joystick · <strong>Regarder :</strong> glisser le doigt ·{' '}
-            <strong>Œuvre ou quiz :</strong> toucher l'œuvre, ou le portrait au centre
-          </p>
-          <button type="button" className="btn btn-ghost" onClick={() => setHelp(false)}>
-            Compris
-          </button>
-        </section>
-      )}
+      <div className="hud-top">
+        <button
+          type="button"
+          className="btn hud-view"
+          aria-pressed={view === 'rpg'}
+          onClick={() => s.setSetting('view', view === 'rpg' ? 'fps' : 'rpg')}
+        >
+          <span aria-hidden="true">{view === 'rpg' ? '🧍' : '👁'}</span> Vue RPG <kbd className="only-pointer">V</kbd>
+        </button>
+        <button type="button" className="btn hud-menu" onClick={() => openMenu(lastMenu)}>
+          <span aria-hidden="true">☰</span> Menu <kbd className="only-pointer">Échap</kbd>
+        </button>
       </div>
 
-      {near && (
-        <button type="button" className="btn btn-primary hud-near" onClick={() => openArtwork(near.id)}>
-          Voir l'œuvre : {near.title} <kbd>E</kbd>
-        </button>
-      )}
-      {!near && nearHost && (
-        <button type="button" className="btn btn-primary hud-near" onClick={() => openQuiz(room.id)}>
-          {done ? 'Refaire' : 'Passer'} le quiz de {room.host.name} <kbd>E</kbd>
-        </button>
+      {!briefing && (
+        <div key={outside ? 'parvis' : room.id} className="zone-title" style={{ '--c': outside ? PARVIS_COLOR : room.color }} aria-hidden="true">
+          <span className="zone-num">{outside ? 'Extérieur' : `Salle ${room.number}`}</span>
+          <span className="zone-name">{outside ? 'Le parvis' : room.name}</span>
+          <span className="zone-period">{outside ? 'Coucher du soleil' : room.period}</span>
+        </div>
       )}
 
+      {main && (
+        <div className="hud-near" role="group" aria-label={near ? `Actions sur l’œuvre ${near.title}` : 'Action proposée'}>
+          <button type="button" className="btn btn-primary" onClick={main.run}>
+            <kbd className="only-pointer">E</kbd> {mainLabel}
+          </button>
+          {extra.map((a) => (
+            <button key={a.id} type="button" className="btn" onClick={a.run}>
+              <kbd className="only-pointer">{a.key}</kbd> {a.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p className="hud-hints only-pointer" aria-hidden="true">
+        <span>
+          <kbd>E</kbd> Agir
+        </span>
+        <span>
+          <kbd>V</kbd> Vue
+        </span>
+        <span>
+          <kbd>M</kbd> Carte
+        </span>
+        <span>
+          <kbd>Échap</kbd> Menu
+        </span>
+      </p>
+
       <p className="sr-only" role="status" aria-live="polite">
-        Salle {room.number}, {room.name}. {near ? `Œuvre à proximité : ${near.title}. Touche E pour l'ouvrir.` : ''}
-        {!near && nearHost ? `Portrait de ${room.host.name}. Touche E pour le quiz.` : ''}
+        {place}. Objectif : {objective.text}. {main ? `À portée : ${mainLabel}. Touche E.` : ''}
+        {extra.length ? ` Autres actions : ${extra.map((a) => `${a.label}, touche ${a.key}`).join(' ; ')}.` : ''}
         {hunt.active ? ` Chasse au trésor : ${letters} lettre${letters > 1 ? 's' : ''} sur ${huntRooms.length}.` : ''}
       </p>
 
       <Fade />
+      <PhotoFlash />
 
-      <MiniMap currentRoomId={currentRoomId} passed={passed} />
+      <Radar onOpen={() => openMenu('carte')} />
       <Joystick />
     </div>
   )
+}
+
+// ---------- Camera shutter: a very brief light flash (never with reduced motion) ----------
+function PhotoFlash() {
+  const count = useStore((s) => s.quests.photos.length)
+  const el = useRef(null)
+  const before = useRef(count)
+  useEffect(() => {
+    if (count > before.current && el.current && !prefersReduced()) {
+      el.current.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' })
+    }
+    before.current = count
+  }, [count])
+  return <div ref={el} className="hud-flash" aria-hidden="true" />
 }
 
 // ---------- Brief fade to black on teleport ----------
@@ -148,56 +204,6 @@ function Fade() {
     return () => cancelAnimationFrame(raf)
   }, [])
   return <div ref={el} className="hud-fade" aria-hidden="true" />
-}
-
-// ---------- Museum map: live position + teleport ----------
-const COLS = Math.max(...rooms.map((r) => r.grid[0])) + 1
-const ROWS = Math.max(...rooms.map((r) => r.grid[1])) + 1
-
-function MiniMap({ currentRoomId, passed }) {
-  const dot = useRef(null)
-  useEffect(() => {
-    let raf
-    const tick = () => {
-      if (dot.current) {
-        const left = ((player.x + ROOM / 2) / (COLS * ROOM)) * 100
-        const top = ((player.z + ROOM / 2) / (ROWS * ROOM)) * 100
-        dot.current.style.left = `${left}%`
-        dot.current.style.top = `${top}%`
-        dot.current.style.transform = `translate(-50%, -50%) rotate(${-player.yaw}rad)`
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    tick()
-    return () => cancelAnimationFrame(raf)
-  }, [])
-
-  return (
-    <nav className="minimap" aria-label="Plan du musée : choisir une salle débloquée pour s'y téléporter">
-      <div className="minimap-grid" style={{ '--cols': COLS, '--rows': ROWS }}>
-        {rooms.map((r) => {
-          const open = isUnlocked(r, passed)
-          const here = r.id === currentRoomId
-          return (
-            <button
-              key={r.id}
-              type="button"
-              className="minimap-room"
-              style={{ gridColumn: r.grid[0] + 1, gridRow: r.grid[1] + 1, '--c': r.color }}
-              disabled={!open}
-              aria-current={here ? 'location' : undefined}
-              aria-label={`Salle ${r.number}, ${r.name}${open ? '' : ', verrouillée'}${here ? ', vous êtes ici' : ''}`}
-              title={`Salle ${r.number} · ${r.name}`}
-              onClick={() => teleportTo(r)}
-            >
-              {open ? r.number : '🔒'}
-            </button>
-          )
-        })}
-        <span ref={dot} className="minimap-dot" aria-hidden="true" />
-      </div>
-    </nav>
-  )
 }
 
 // ---------- Touch joystick (shown on touch screens only, via CSS) ----------

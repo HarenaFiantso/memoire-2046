@@ -1,0 +1,715 @@
+/* 3D visit UI: stage, objective, radar, area name, pause menu, start screen.
+   Only loaded with the 3D visit. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #08080a;
+}
+.stage-canvas {
+  position: absolute !important;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.stage-canvas:active {
+  cursor: grabbing;
+}
+.stage-canvas:focus-visible {
+  outline-offset: -0.3rem;
+}
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hud > * {
+  pointer-events: auto;
+}
+.hud > .hud-fade {
+  position: absolute;
+  inset: 0;
+  background: #060608;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Current objective ---------- */
+.hud-mission {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  width: min(23rem, calc(100% - 9.75rem));
+  padding: 0.65rem 0.9rem 0.8rem 1.15rem;
+  overflow: hidden;
+  border: 0.0625rem solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius);
+  background: var(--glass);
+}
+.hud-mission::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.1875rem;
+  background: var(--c); /* thin room marker */
+}
+.hud-mission p {
+  margin: 0;
+}
+.hud-kicker {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.hud-label {
+  margin-top: 0.4rem !important;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.hud-goal {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+.hud-detail {
+  margin-top: 0.15rem !important;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.hud-mission .bar {
+  margin-top: 0.5rem;
+}
+.hud-clue {
+  margin-top: 0.55rem !important;
+  padding-top: 0.45rem;
+  border-top: 0.0625rem solid rgba(255, 255, 255, 0.25);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.hud-clue strong {
+  color: var(--accent);
+  font-style: normal;
+}
+.hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  margin-top: 0.7rem;
+}
+
+.hud-menu {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: var(--glass);
+}
+
+/* ---------- Room name, on arrival ---------- */
+.hud > .zone-title {
+  position: absolute;
+  top: 4.6rem;
+  right: 1rem;
+  max-width: calc(100% - 26rem);
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0.07em 0.07em 0 rgba(0, 0, 0, 0.9), 0 0 1.2rem rgba(0, 0, 0, 0.9);
+  animation: zone-in 4.6s both;
+}
+.zone-title span {
+  display: block;
+  font-family: var(--display);
+  text-transform: uppercase;
+}
+.zone-num {
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.zone-name {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+}
+.zone-period {
+  margin-top: 0.2rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+@keyframes zone-in {
+  0% {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Suggested action and shortcuts ---------- */
+.hud-near {
+  position: absolute;
+  left: 50%;
+  bottom: 3.6rem;
+  transform: translateX(-50%);
+  max-width: calc(100% - 1.5rem);
+  font-size: 1.25rem;
+}
+.hud-near:active {
+  transform: translateX(-50%) scale(0.97);
+}
+.hud > .hud-hints {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--glass);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .hud > .hud-hints {
+    display: none;
+  }
+}
+
+/* ---------- Radar ---------- */
+.radar {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  width: 10.5rem;
+  height: 10.5rem;
+  padding: 0;
+  border: 0.2rem solid rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 0.4rem 1.4rem rgba(0, 0, 0, 0.55);
+  transition: border-color 0.15s;
+}
+.radar:hover {
+  border-color: var(--accent);
+}
+.radar:focus-visible {
+  border-radius: 50%;
+}
+.radar canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* ---------- Touch joystick ---------- */
+.joystick {
+  display: none;
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0.125rem solid rgba(255, 255, 255, 0.6);
+  touch-action: none;
+  place-items: center;
+}
+.joystick-knob {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background: var(--grad);
+}
+
+/* Subtitles: above the suggested action, right of the radar */
+.main-3d ~ .subtitles {
+  left: 12.5rem;
+  right: 1rem;
+  bottom: 7.4rem;
+  width: auto;
+  max-width: 46rem;
+  margin-inline: auto;
+  transform: none;
+}
+
+/* Touch or narrow screens: the radar moves to the top right, the joystick takes its place. */
+@media (pointer: coarse), (max-width: 40rem) {
+  .radar {
+    left: auto;
+    bottom: auto;
+    top: 4.1rem;
+    right: 0.75rem;
+    width: 7rem;
+    height: 7rem;
+  }
+  .hud > .zone-title {
+    top: 36%;
+    right: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+  }
+  .main-3d ~ .subtitles {
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+}
+@media (pointer: coarse) {
+  .joystick {
+    display: grid;
+  }
+  .hud-near {
+    bottom: 9.5rem;
+  }
+  .main-3d ~ .subtitles {
+    bottom: 16.4rem; /* above the two rows of actions */
+    font-size: 1rem;
+  }
+}
+@media (max-width: 40rem) {
+  .hud-mission {
+    padding: 0.5rem 0.7rem 0.6rem 0.95rem;
+  }
+  .hud-goal {
+    font-size: 1.25rem;
+  }
+  .hud-kicker {
+    font-size: 1rem;
+  }
+  /* Small screens: the full riddle is read in the menu, under "Chasse". */
+  .hud-mission .hud-clue-open {
+    display: none;
+  }
+  .hud-near {
+    width: max-content;
+  }
+}
+
+/* ---------- Pause menu ---------- */
+.pause,
+.brief {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  overflow: auto;
+}
+.pause {
+  background: linear-gradient(180deg, rgba(10, 10, 12, 0.97) 0%, rgba(17, 17, 20, 0.97) 60%, rgba(26, 26, 29, 0.97) 100%);
+}
+.pause[open],
+.brief[open] {
+  animation: pause-in 0.25s both;
+}
+@keyframes pause-in {
+  from {
+    opacity: 0;
+  }
+}
+.pause::backdrop,
+.brief::backdrop {
+  background: transparent;
+}
+html[data-contrast='high'] .pause,
+html[data-contrast='high'] .brief {
+  background: #000;
+}
+.pause-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  width: min(100% - 2rem, 70rem);
+  margin: 0 auto;
+  padding: 1.3rem 0 1.5rem;
+}
+.pause-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.3rem;
+}
+.pause-title {
+  margin: 0;
+  font-size: clamp(2.8rem, 9vw, 4.6rem);
+  font-style: italic;
+  line-height: 0.9;
+}
+.pause-title::after {
+  display: none;
+}
+.pause-where {
+  margin: 0 auto 0 0;
+  padding-left: 0.8rem;
+  border-left: 0.1875rem solid var(--c);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.pause-tabs {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 1.1rem;
+  padding: 0.3rem 0.3rem 0;
+  overflow-x: auto;
+  border-bottom: 0.15rem solid var(--line);
+}
+.pause-tab {
+  min-height: 2.9rem;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pause-tab:hover {
+  background: var(--panel-2);
+}
+.pause-tab[aria-selected='true'] {
+  background: var(--grad);
+  color: var(--on-accent);
+}
+.pause-tab:focus-visible {
+  outline-offset: -0.2rem;
+  outline-color: var(--focus);
+  box-shadow: inset 0 0 0 0.35rem var(--bg);
+}
+.pause-panel {
+  flex: 1;
+  padding: 1.3rem 0 1.5rem;
+}
+.pause-panel > h3:first-child,
+.pause-panel > .hunt > h3:first-child {
+  margin-top: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+.pause-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.6rem;
+  padding-top: 1rem;
+  border-top: 0.0625rem solid var(--line);
+}
+.pause-foot p {
+  margin: 0;
+}
+.pause-foot .btn:first-of-type {
+  margin-left: auto;
+}
+
+/* map */
+.bigmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  max-width: 54rem;
+  margin: 1rem 0;
+}
+.bigmap-room {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  margin: 0.25rem;
+  padding: 0.6rem 0.7rem;
+  border: 0.125rem solid var(--line);
+  border-left: 0.1875rem solid var(--c); /* thin room marker */
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.bigmap-room:hover:not([disabled]),
+.bigmap-room:focus-visible {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  border-left-color: var(--c);
+  transform: scale(1.03);
+}
+.bigmap-room[disabled] {
+  border: 0.125rem dashed var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.bigmap-room[aria-current] {
+  box-shadow: 0 0 0 0.22rem #fff;
+}
+html[data-contrast='high'] .bigmap-room {
+  background: #000;
+}
+.bigmap-num {
+  margin-bottom: auto;
+  color: var(--c);
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.9;
+}
+.bigmap-room[disabled] .bigmap-num {
+  color: inherit;
+}
+.bigmap-name {
+  max-width: 100%;
+  font-family: var(--display);
+  font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.bigmap-status {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.map-dot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 0.6rem solid transparent;
+  border-right: 0.6rem solid transparent;
+  border-bottom: 1.4rem solid #fff;
+  filter: drop-shadow(0 0 0.2rem #000);
+  pointer-events: none;
+}
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  padding: 0;
+  margin: 0;
+  color: var(--muted);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.legend-key {
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 0.25rem;
+  border: 0.14rem solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--bg));
+}
+.legend-locked {
+  border: 0.14rem dashed var(--line);
+  background: var(--bg);
+}
+
+/* progress */
+.prog-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.7rem;
+  padding: 0;
+  margin: 0;
+}
+.prog-list li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-items: center;
+  gap: 0.15rem 0.8rem;
+  padding: 0.7rem 0.95rem 0.85rem;
+  border: 0.0625rem solid var(--line);
+  border-left: 0.1875rem solid var(--c);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.prog-list li.is-locked {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--line);
+  background: transparent;
+}
+.prog-num {
+  grid-row: span 3;
+  color: var(--c);
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+.prog-list p {
+  margin: 0;
+}
+.prog-name {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.prog-status {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.prog-list .bar {
+  margin-top: 0.3rem;
+}
+
+/* controls */
+.controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.7rem 1.4rem;
+  margin: 0;
+  max-width: 46rem;
+}
+.controls dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+.controls dd {
+  margin: 0;
+}
+@media (max-width: 40rem) {
+  .bigmap-room {
+    aspect-ratio: 1;
+  }
+  .controls {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .controls dd {
+    margin-bottom: 0.8rem;
+    color: var(--muted);
+  }
+  .bigmap-room {
+    margin: 0.15rem;
+    padding: 0.35rem 0.4rem;
+  }
+  .bigmap-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pause-tab {
+    padding: 0 0.8rem;
+    font-size: 1.2rem;
+  }
+  .pause-foot .btn:first-of-type {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Start screen ---------- */
+.brief {
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.97) 0%, rgba(10, 10, 12, 0.9) 48%, rgba(10, 10, 12, 0.4) 100%);
+}
+.brief-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  width: min(100% - 2rem, 38rem);
+  margin-left: clamp(1rem, 6vw, 5rem);
+  padding: 2rem 0 2.2rem;
+}
+.brief-title {
+  margin: 0 0 0.3em;
+  font-size: clamp(3rem, 10vw, 5.4rem);
+  font-style: italic;
+  line-height: 0.88;
+}
+.brief-title::after {
+  display: none;
+}
+.brief-title span {
+  display: block;
+  width: fit-content;
+  padding-right: 0.1em;
+}
+.brief-keys {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.2rem 0 1.1rem;
+}
+.brief-keys li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+.keys {
+  display: inline-flex;
+  gap: 0.25rem;
+  min-width: 7.2rem;
+}
+.brief-tip {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 0.3rem solid var(--accent);
+  border-radius: 0 0.4rem 0.4rem 0;
+  background: var(--glass);
+  min-height: 4.4em;
+}
+@media (max-width: 48rem) {
+  .brief {
+    background: rgba(10, 10, 12, 0.93);
+  }
+}
