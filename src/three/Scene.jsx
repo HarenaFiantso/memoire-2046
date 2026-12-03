@@ -10,6 +10,7 @@ import {
   DOOR_H,
   DOOR_W,
   doors,
+  gates,
   huntComplete,
   huntRooms,
   isUnlocked,
@@ -19,13 +20,16 @@ import {
   roomProgress,
   rooms,
   WALL_H,
-  wallBoxes,
 } from '../data/index.js'
+import { TILTED } from '../data/npcs.js'
+import { objectiveOf } from '../data/objective.js'
 import { prefersReduced, useReducedMotion, useStore } from '../state/store.js'
-import { getMaterials, glowTexture, TILE, worldUV } from './materials.js'
+import { Avatar, Npcs, Rig } from './Characters.jsx'
+import { getMaterials, glowTexture, materialFor, TILE, worldUV } from './materials.js'
 import Player from './Player.jsx'
 import { player } from './playerState.js'
 import { drawFaded, drawMarker, drawMnemoPortrait, drawNameplate, drawPoster, drawSign, toTexture } from './textures.js'
+import { Parvis, Sky, Solids } from './World.jsx'
 
 const GLB_URL = asset('models/museum.glb')
 const DRACO_PATH = asset('draco/')
@@ -45,17 +49,18 @@ export default function Scene() {
   const hasModel = useModelAvailable()
   return (
     <>
-      <color attach="background" args={['#050818']} />
-      <fog attach="fog" args={['#050818', 30, 70]} />
+      <color attach="background" args={['#07080c']} />
+      <fog attach="fog" args={['#0b0c11', 34, 80]} />
       <Lighting />
+      <Sky />
       <Stars radius={70} depth={30} count={1500} factor={4} fade speed={reduced ? 0 : 0.6} />
 
       {hasModel ? (
-        <Suspense fallback={<Architecture />}>
+        <Suspense fallback={<Solids />}>
           <Model />
         </Suspense>
       ) : (
-        <Architecture />
+        <Solids />
       )}
       <Ceilings />
 
@@ -68,8 +73,15 @@ export default function Scene() {
       {doors.map((d) => (
         <Door key={d.id} d={d} />
       ))}
+      {gates.map((g) => (
+        <Gate key={g.id} g={g} />
+      ))}
+      <Parvis />
+      <Npcs />
+      <Rig />
       <Chest />
-      <Motes />
+      <Waypoint />
+      <Avatar />
       <Player />
     </>
   )
@@ -92,7 +104,7 @@ function Lighting() {
   }, [gl, scene])
   return (
     <>
-      <hemisphereLight args={['#dfe6ff', '#3a2a18', 0.8]} />
+      <hemisphereLight args={['#e8e6e0', '#3a2a18', 0.8]} />
       {rooms.map((r) => (
         <pointLight key={r.id} position={[r.cx, 3.3, r.cz]} color={WARM} intensity={62} distance={16} decay={2} />
       ))}
@@ -117,25 +129,18 @@ function useModelAvailable() {
   return ok
 }
 
-// Materials named sol_<room>, mur_<room> and accent_<room> in Blender get the site's
-// PBR textures. Any other GLB material is kept as is.
+// Materials named in Blender (sol_<room>, mur_<room>, accent_<room>, dalle_parvis...)
+// get the site's PBR materials. Any other GLB material is kept as is.
 function Model() {
   const { scene } = useGLTF(GLB_URL, DRACO_PATH)
   useLayoutEffect(() => {
-    const M = getMaterials()
     scene.updateMatrixWorld(true)
     scene.traverse((o) => {
       if (!o.isMesh || o.userData.dressed) return
-      const [kind, id] = (o.material?.name || '').split('_')
-      const room = roomById[id]
-      if (kind === 'sol') {
-        worldUV(o.geometry, TILE.floor, o.matrixWorld)
-        o.material = M.floor
-      } else if (kind === 'mur' && room) {
-        worldUV(o.geometry, TILE.wall, o.matrixWorld)
-        o.material = M.wall(room)
-      } else if (kind === 'accent' && room) {
-        o.material = M.accent(room)
+      const m = materialFor(o.material?.name, roomById)
+      if (m) {
+        if (m.tile) worldUV(o.geometry, m.tile, o.matrixWorld)
+        o.material = m.material
       }
       o.userData.dressed = true
     })
@@ -144,30 +149,6 @@ function Model() {
 }
 
 const box = (b) => new THREE.BoxGeometry(b.w, b.h, b.d).translate(b.x, b.y, b.z)
-
-// ---------- Architecture generated from museum.json (GLB fallback) ----------
-function Architecture() {
-  const M = getMaterials()
-  const parts = useMemo(
-    () =>
-      rooms.map((room) => ({
-        room,
-        floor: worldUV(box({ x: room.cx, y: -0.05, z: room.cz, w: ROOM, h: 0.1, d: ROOM }), TILE.floor),
-        walls: worldUV(mergeGeometries(wallBoxes(room).map(box)), TILE.wall),
-      })),
-    [],
-  )
-  return (
-    <group>
-      {parts.map(({ room, floor, walls }) => (
-        <group key={room.id}>
-          <mesh geometry={floor} material={M.floor} />
-          <mesh geometry={walls} material={M.wall(room)} />
-        </group>
-      ))}
-    </group>
-  )
-}
 
 // ---------- Ceilings: slab with a neon-edged skylight ----------
 function Ceilings() {
@@ -202,7 +183,7 @@ function Ceilings() {
     <group>
       <mesh geometry={slab} material={M.ceiling} />
       {neons.map(({ room, geometry }) => (
-        <mesh key={room.id} geometry={geometry} material={M.accent(room)} />
+        <mesh key={room.id} geometry={geometry} material={M.neon} />
       ))}
     </group>
   )
@@ -218,6 +199,13 @@ function Artwork({ p }) {
   const wash = useRef(null)
   const anim = useRef({ veil: visited ? 0 : 1, hover: 0, pop: 0, wasVisited: visited })
   const [hovered, setHovered] = useState(false)
+  // Basile's quest: some frames hang crooked until straightened.
+  const tilted = useStore((s) => TILTED.includes(p.artwork.id) && !s.quests.frames[p.artwork.id])
+  const tilt = useRef(tilted ? 1 : 0)
+  // Inès's quest: a small camera marks the artworks already in the album.
+  const shot = useStore((s) => s.quests.photos.includes(p.artwork.id))
+  const shotBadge = useMemo(() => (shot ? toTexture(drawMarker('📷', '#f3f0e8')) : null), [shot])
+  useEffect(() => () => shotBadge?.dispose(), [shotBadge])
 
   // Treasure hunt: the earned letter shows on the frame of the artwork the riddle pointed to.
   const letter = useStore((s) => {
@@ -260,7 +248,11 @@ function Artwork({ p }) {
       veil.current.visible = a.veil > 0.01
     }
     if (wash.current) wash.current.opacity = (visited ? 0.5 : 0.16) + a.hover * 0.2 + a.pop * 0.5
-    if (group.current) group.current.scale.setScalar(1 + a.hover * 0.025 + a.pop * 0.06)
+    tilt.current = still ? (tilted ? 1 : 0) : damp(tilt.current, tilted ? 1 : 0, 6, dt)
+    if (group.current) {
+      group.current.scale.setScalar(1 + a.hover * 0.025 + a.pop * 0.06)
+      group.current.rotation.z = -0.13 * tilt.current
+    }
   })
 
   return (
@@ -314,6 +306,12 @@ function Artwork({ p }) {
             <meshBasicMaterial map={badge} transparent toneMapped={false} />
           </mesh>
         )}
+        {shotBadge && (
+          <mesh position={[-1.02, 1.27, 0.1]}>
+            <circleGeometry args={[0.2, 40]} />
+            <meshBasicMaterial map={shotBadge} transparent toneMapped={false} />
+          </mesh>
+        )}
         {/* picture light above the frame */}
         <mesh position={[0, 1.42, 0.12]} material={M.steel}>
           <boxGeometry args={[0.9, 0.05, 0.14]} />
@@ -337,12 +335,12 @@ function Chest() {
   const active = useStore((s) => s.hunt.active)
   const complete = useStore((s) => huntComplete(s.hunt.found))
   const opened = useStore((s) => s.hunt.opened)
-  const setHuntOpen = useStore((s) => s.setHuntOpen)
+  const openMenu = useStore((s) => s.openMenu)
   const lid = useRef(null)
   const glow = useRef(null)
   const word = useRef(null)
   const anim = useRef({ open: opened ? 1 : 0 })
-  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6a3f1c', roughness: 0.72, metalness: 0.05 }), [])
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4a3524', roughness: 0.72, metalness: 0.05 }), [])
   const wordTexture = useMemo(() => toTexture(drawNameplate(HUNT_WORD, 'Le trésor du musée', '#ffd24a')), [])
   useEffect(
     () => () => {
@@ -375,7 +373,7 @@ function Chest() {
       rotation-y={CHEST.rotY}
       onClick={(e) => {
         e.stopPropagation()
-        if (e.delta < CLICK) setHuntOpen(true)
+        if (e.delta < CLICK) openMenu('chasse')
       }}
       {...pointer}
     >
@@ -452,7 +450,7 @@ function Host({ room }) {
   const badge = useMemo(
     () =>
       toTexture(
-        done ? drawMarker('✓', '#7be07b') : ready ? drawMarker('!', '#ffd24a') : drawMarker('?', '#c9cff2'),
+        done ? drawMarker('✓', '#7be07b') : ready ? drawMarker('!', '#ffd24a') : drawMarker('?', '#c9c7c0'),
       ),
     [done, ready],
   )
@@ -522,29 +520,23 @@ function Host({ room }) {
   )
 }
 
-// ---------- Sliding door: opens on approach once the room is unlocked ----------
-function Door({ d }) {
+// ---------- Sliding door: opens on approach once unlocked ----------
+// x, z: center; axis: passage axis; dirX, dirZ: forward direction; signs: texts of both signs.
+function SlidingDoor({ x, z, axis, dirX, dirZ, unlocked, toText, backText, toColor, backColor, off = 0.17 }) {
   const M = getMaterials()
-  const unlocked = useStore((s) => isUnlocked(d.to, s.passed))
   const left = useRef(null)
   const right = useRef(null)
   const opening = useRef(0) // 0 closed, 1 open
-  const dirX = Math.sign(d.to.cx - d.from.cx)
-  const dirZ = Math.sign(d.to.cz - d.from.cz)
-  const off = 0.17
   const statusColor = unlocked ? '#6dff9c' : '#ff4d6d'
 
   const [toSign, backSign] = useMemo(
-    () => [
-      toTexture(drawSign(`${unlocked ? '→' : '🔒'} Salle ${d.to.number} · ${d.to.name}`, d.to.color)),
-      toTexture(drawSign(`→ Salle ${d.from.number} · ${d.from.name}`, d.from.color)),
-    ],
-    [d, unlocked],
+    () => [toTexture(drawSign(toText, toColor)), toTexture(drawSign(backText, backColor))],
+    [toText, backText, toColor, backColor],
   )
   useEffect(() => () => [toSign, backSign].forEach((t) => t.dispose()), [toSign, backSign])
 
   useFrame((_, dt) => {
-    const near = Math.hypot(player.x - d.x, player.z - d.z) < 4.4
+    const near = Math.hypot(player.x - x, player.z - z) < 4.4
     const target = unlocked && near ? 1 : 0
     opening.current = prefersReduced() ? target : damp(opening.current, target, 7, dt)
     const slide = opening.current * (DOOR_W / 2 - 0.02)
@@ -557,7 +549,7 @@ function Door({ d }) {
       <mesh material={M.steel}>
         <boxGeometry args={[DOOR_W / 2, DOOR_H, 0.08]} />
       </mesh>
-      {/* edge light: red when locked, green when open */}
+      {/* edge light: red when locked, green when open (and 🔒 on the sign) */}
       <mesh position={[(-side * DOOR_W) / 4 + side * 0.07, 0, 0]}>
         <boxGeometry args={[0.05, DOOR_H - 0.3, 0.1]} />
         <meshBasicMaterial color={statusColor} toneMapped={false} />
@@ -567,16 +559,16 @@ function Door({ d }) {
 
   return (
     <group>
-      <group position={[d.x, 0, d.z]} rotation-y={d.axis === 'x' ? Math.PI / 2 : 0}>
+      <group position={[x, 0, z]} rotation-y={axis === 'x' ? Math.PI / 2 : 0}>
         {panel(left, -1)}
         {panel(right, 1)}
       </group>
       {/* signs above the door, on both sides */}
-      <mesh position={[d.x - dirX * off, 3.35, d.z - dirZ * off]} rotation-y={Math.atan2(-dirX, -dirZ)}>
+      <mesh position={[x - dirX * off, 3.35, z - dirZ * off]} rotation-y={Math.atan2(-dirX, -dirZ)}>
         <planeGeometry args={[2.3, 0.48]} />
         <meshBasicMaterial map={toSign} toneMapped={false} />
       </mesh>
-      <mesh position={[d.x + dirX * off, 3.35, d.z + dirZ * off]} rotation-y={Math.atan2(dirX, dirZ)}>
+      <mesh position={[x + dirX * off, 3.35, z + dirZ * off]} rotation-y={Math.atan2(dirX, dirZ)}>
         <planeGeometry args={[2.3, 0.48]} />
         <meshBasicMaterial map={backSign} toneMapped={false} />
       </mesh>
@@ -584,54 +576,97 @@ function Door({ d }) {
   )
 }
 
-// ---------- Light particles floating in the room ----------
-const MOTES = 140
-// Random positions drawn once, at module load.
-const moteData = (() => {
-  const positions = new Float32Array(MOTES * 3)
-  const seeds = new Float32Array(MOTES)
-  for (let i = 0; i < MOTES; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * (ROOM - 1.5)
-    positions[i * 3 + 1] = 0.2 + Math.random() * (WALL_H - 0.4)
-    positions[i * 3 + 2] = (Math.random() - 0.5) * (ROOM - 1.5)
-    seeds[i] = Math.random() * Math.PI * 2
+function Door({ d }) {
+  const unlocked = useStore((s) => isUnlocked(d.to, s.passed))
+  return (
+    <SlidingDoor
+      x={d.x}
+      z={d.z}
+      axis={d.axis}
+      dirX={Math.sign(d.to.cx - d.from.cx)}
+      dirZ={Math.sign(d.to.cz - d.from.cz)}
+      unlocked={unlocked}
+      toText={`${unlocked ? '→' : '🔒'} Salle ${d.to.number} · ${d.to.name}`}
+      backText={`→ Salle ${d.from.number} · ${d.from.name}`}
+      toColor={d.to.color}
+      backColor={d.from.color}
+    />
+  )
+}
+
+// Forecourt doors: the main one (always open) and the small one, to the hall of honor.
+function Gate({ g }) {
+  const unlocked = useStore((s) => g.isOpen(s.passed))
+  return (
+    <SlidingDoor
+      x={g.x}
+      z={g.z}
+      axis="x"
+      dirX={1}
+      dirZ={0}
+      off={0.2}
+      unlocked={unlocked}
+      toText={`${unlocked ? '→' : '🔒'} ${g.label} · Salle ${g.room.number}`}
+      backText="→ Parvis"
+      toColor="#ffd24a"
+      backColor="#c9c7c0"
+    />
+  )
+}
+
+// ---------- Objective marker: golden ring on the floor (quiz portrait, door to cross) ----------
+function Waypoint() {
+  const room = useStore((s) => roomById[s.currentRoomId])
+  const visited = useStore((s) => s.visited)
+  const passed = useStore((s) => s.passed)
+  const ring = useRef(null)
+  const beam = useRef(null)
+  const outside = useStore((s) => s.outside)
+  const kind = outside ? 'parvis' : objectiveOf(room, visited, passed).kind
+
+  let pos = null
+  let radius = 0.7
+  if (kind === 'quiz') {
+    pos = [room.cx, room.cz]
+    radius = 1.15 // around the portrait pedestal
+  } else if (kind === 'porte') {
+    const d = doors.find((x) => x.from === room)
+    // one step before the door, on the current room side
+    if (d) pos = [d.x - Math.sign(d.to.cx - room.cx) * 1.4, d.z - Math.sign(d.to.cz - room.cz) * 1.4]
+  } else if (kind === 'parvis') {
+    pos = [gates[0].x - 1.6, gates[0].z] // in front of the main door
   }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  return { geometry, seeds }
-})()
 
-function Motes() {
-  const currentRoomId = useStore((s) => s.currentRoomId)
-  const room = roomById[currentRoomId]
-  const { geometry, seeds } = moteData
-
-  useFrame(({ clock }, dt) => {
-    if (prefersReduced()) return
-    const pos = geometry.attributes.position
-    const t = clock.elapsedTime
-    for (let i = 0; i < MOTES; i++) {
-      let y = pos.getY(i) + dt * (0.05 + 0.05 * Math.sin(seeds[i]))
-      if (y > WALL_H - 0.2) y = 0.2
-      pos.setY(i, y)
-      pos.setX(i, pos.getX(i) + Math.sin(t * 0.5 + seeds[i]) * dt * 0.05)
+  useFrame(({ clock }) => {
+    const t = prefersReduced() ? 0.4 : (clock.elapsedTime % 1.6) / 1.6
+    if (ring.current) {
+      ring.current.scale.setScalar(1 + t * 0.3)
+      ring.current.material.opacity = 0.95 - t * 0.65
     }
-    pos.needsUpdate = true
+    if (beam.current) beam.current.material.opacity = 0.1 + (1 - t) * 0.12
   })
 
+  if (!pos) return null
   return (
-    <points geometry={geometry} position={[room.cx, 0, room.cz]}>
-      <pointsMaterial
-        map={glowTexture()}
-        color={room.color}
-        size={0.09}
-        sizeAttenuation
-        transparent
-        opacity={0.75}
-        blending={THREE.AdditiveBlending}
-        depthWrite={false}
-        toneMapped={false}
-      />
-    </points>
+    <group position={[pos[0], 0, pos[1]]}>
+      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.04}>
+        <ringGeometry args={[radius, radius + 0.13, 48]} />
+        <meshBasicMaterial color="#ffd24a" transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      {kind !== 'quiz' && (
+        <mesh ref={beam} position-y={1.5}>
+          <cylinderGeometry args={[0.55, 0.55, 3, 24, 1, true]} />
+          <meshBasicMaterial
+            color="#ffd24a"
+            transparent
+            opacity={0.16}
+            blending={THREE.AdditiveBlending}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+    </group>
   )
 }
