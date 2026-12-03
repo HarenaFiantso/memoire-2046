@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { huntComplete, huntCount, huntRooms } from '../data/index.js'
 import { artworkSpeech, KEYS, splitSentences } from '../data/narration.js'
+import { TILTED } from '../data/npcs.js'
 import { stop, useSpeech } from '../lib/speech.js'
 import { useStore } from '../state/store.js'
 import ListenButton from './ListenButton.jsx'
@@ -24,8 +25,14 @@ export default function ArtworkSheet({ artwork, room, Heading = 'h2', headingPro
   const letters = useStore((s) => huntCount(s.hunt.found))
   const allFound = useStore((s) => huntComplete(s.hunt.found))
 
+  // Side quests: photograph the artwork (Inès's album), straighten its frame (Basile's round).
+  const inAlbum = useStore((s) => s.quests.photos.includes(artwork.id))
+  const tilted = useStore((s) => TILTED.includes(artwork.id) && !s.quests.frames[artwork.id])
+  const takePhoto = useStore((s) => s.takePhoto)
+  const fixFrame = useStore((s) => s.fixFrame)
+
   return (
-    <article className="sheet" style={{ '--c': room.color }}>
+    <article className={tilted ? 'sheet is-tilted' : 'sheet'} style={{ '--c': room.color }}>
       <Poster artwork={artwork} room={room} />
       <div className="sheet-body">
         <p className="sheet-meta">
@@ -60,6 +67,16 @@ export default function ArtworkSheet({ artwork, room, Heading = 'h2', headingPro
           ))}
         </p>
         <ListenButton text={artworkSpeech(artwork)} id={KEYS.artwork(artwork.id)} />
+        <div className="sheet-quests">
+          <button type="button" className="btn" disabled={inAlbum} onClick={() => takePhoto(artwork.id)}>
+            <span aria-hidden="true">📷</span> {inAlbum ? "Dans l'album" : 'Photographier'}
+          </button>
+          {tilted && (
+            <button type="button" className="btn" onClick={() => fixFrame(artwork.id)}>
+              <span aria-hidden="true">🖼️</span> Redresser le cadre, il penche
+            </button>
+          )}
+        </div>
         {artwork.credit && (
           <p className="credit">
             Photo : {artwork.credit.author || 'auteur inconnu'}, {artwork.credit.license},{' '}
