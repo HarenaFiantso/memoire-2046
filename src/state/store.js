@@ -87,7 +87,8 @@ export const useStore = create(
       nearHost: false,
       outside: true, // on the forecourt (the 3D visit starts outdoors)
       nearNpc: null, // character within talking range
-      nearThing: null, // 'ferme' or 'lanterne-<n>' within reach
+      nearThing: null, // 'ferme', 'holo' or 'lanterne-<n>' within reach
+      holo: null, // room whose hologram is being watched
       talk: null, // character being talked to
       mining: false,
       toast: null, // { id, text, icon }
@@ -95,6 +96,8 @@ export const useStore = create(
       // side quests
       openTalk: (npcId) => set((s) => ({ talk: npcId, quests: { ...s.quests, met: { ...s.quests.met, [npcId]: true } } })),
       closeTalk: () => set({ talk: null }),
+      openHolo: (roomId) => set({ holo: roomId }),
+      closeHolo: () => set({ holo: null }),
       setMining: (mining) => set({ mining, talk: null }),
       notify: (text, icon) => set({ toast: say(text, icon) }),
       clearToast: (id) => set((s) => (s.toast?.id === id ? { toast: null } : s)),
