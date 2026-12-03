@@ -1,5 +1,6 @@
 // Everything (2D, 3D, minimap, Blender script) derives from museum.json.
 import data from './museum.json'
+import { HOLO_OFFSET, HOLO_RADIUS, holograms } from './holograms.js'
 import { npcs, RIG } from './npcs.js'
 
 // images.json (optional): real photos and credits, keyed by artwork id or "host-<room>".
@@ -99,18 +100,39 @@ export function roomAt(x, z) {
   return rooms.find((r) => r.grid[0] === col && r.grid[1] === row) || null
 }
 
+// ---------- Holograms ----------
+// One projector per room: a free video of the personality or their achievement, else their portrait.
+export const holos = rooms
+  .map((r) => {
+    const h = holograms[r.id]
+    if (!h || (!h.video && !r.host.image)) return null
+    return {
+      ...h,
+      roomId: r.id,
+      room: r,
+      x: r.cx + HOLO_OFFSET.x,
+      z: r.cz + HOLO_OFFSET.z,
+      // without a video, the room portrait is projected (already credited with the photos)
+      image: h.video ? null : r.host.image,
+      alt: h.video ? null : r.host.alt,
+    }
+  })
+  .filter(Boolean)
+export const holoByRoom = Object.fromEntries(holos.map((h) => [h.roomId, h]))
+
 // ---------- Collisions ----------
 // Walkable: inside a room (whose corners are not square), on the forecourt,
 // or through an already unlocked door. Obstacles are circles.
 const MARGIN = 0.55
 export const HOST_RADIUS = 0.85 // portrait pedestal, at the center of each room
-// Obstacles: basin, trees, lanterns, chest, pedestals, characters, mining farm.
+// Obstacles: basin, trees, lanterns, chest, pedestals, characters, mining farm, projectors.
 export const obstacles = [
   ...plan.parvisObstacles(rooms),
   { x: CHEST.x, z: CHEST.z, r: CHEST.radius },
   ...rooms.map((r) => ({ x: r.cx, z: r.cz, r: HOST_RADIUS })),
   ...npcs.map((n) => ({ x: n.x, z: n.z, r: 0.5 })),
   { x: RIG.x, z: RIG.z, r: RIG.r },
+  ...holos.map((h) => ({ x: h.x, z: h.z, r: HOLO_RADIUS })),
 ]
 
 // Is the point in an open space (ignoring obstacles)? Also used by the camera.
