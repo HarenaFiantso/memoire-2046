@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { artworks, rooms } from '../data/index.js'
+import { artworks, huntRoomOf, rooms } from '../data/index.js'
 
 const defaultSettings = {
   textScale: 1, // 1 to 1.75
@@ -11,6 +11,19 @@ const defaultSettings = {
   rate: 1,
 }
 
+const defaultHunt = {
+  active: false, // the treasure hunt is an opt-in mode
+  found: {}, // { [roomId]: true }
+  opened: false,
+}
+
+// Opening the artwork a room riddle points to, while the hunt is active, solves that riddle.
+function solveClue(s, artworkId) {
+  const room = huntRoomOf(artworkId)
+  if (!s.hunt.active || !room || s.hunt.found[room.id]) return null
+  return { hunt: { ...s.hunt, found: { ...s.hunt.found, [room.id]: true } } }
+}
+
 export const useStore = create(
   persist(
     (set) => ({
@@ -18,38 +31,51 @@ export const useStore = create(
       visited: {}, // { [artworkId]: true }
       passed: {}, // { [roomId]: true }
       settings: defaultSettings,
+      hunt: defaultHunt,
 
       // UI (not persisted)
       activeArtworkId: null,
       quizRoomId: null,
       settingsOpen: false,
+      huntOpen: false, // treasure hunt modal (3D visit)
       currentRoomId: rooms[0].id,
       nearArtworkId: null,
       nearHost: false,
 
-      markVisited: (id) => set((s) => (s.visited[id] ? s : { visited: { ...s.visited, [id]: true } })),
+      markVisited: (id) =>
+        set((s) => {
+          const solved = solveClue(s, id)
+          if (s.visited[id] && !solved) return s
+          return { visited: { ...s.visited, [id]: true }, ...solved }
+        }),
       passRoom: (id) => set((s) => ({ passed: { ...s.passed, [id]: true } })),
-      openArtwork: (id) => set((s) => ({ activeArtworkId: id, visited: { ...s.visited, [id]: true } })),
+      openArtwork: (id) =>
+        set((s) => ({ activeArtworkId: id, visited: { ...s.visited, [id]: true }, ...solveClue(s, id) })),
       closeArtwork: () => set({ activeArtworkId: null }),
       openQuiz: (roomId) => set({ quizRoomId: roomId }),
       closeQuiz: () => set({ quizRoomId: null }),
       setSettingsOpen: (open) => set({ settingsOpen: open }),
+      setHuntOpen: (open) => set({ huntOpen: open }),
+      setHuntActive: (active) => set((s) => ({ hunt: { ...s.hunt, active } })),
+      openChest: () => set((s) => ({ hunt: { ...s.hunt, opened: true } })),
+      resetHunt: () => set((s) => ({ hunt: { ...defaultHunt, active: s.hunt.active } })),
       setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: value } })),
       unlockAll: () =>
         set({
           visited: Object.fromEntries(artworks.map((a) => [a.id, true])),
           passed: Object.fromEntries(rooms.map((r) => [r.id, true])),
         }),
-      resetProgress: () => set({ visited: {}, passed: {} }),
+      resetProgress: () => set({ visited: {}, passed: {}, hunt: defaultHunt }),
     }),
     {
       name: 'memoire-2046',
       version: 1,
-      partialize: (s) => ({ visited: s.visited, passed: s.passed, settings: s.settings }),
+      partialize: (s) => ({ visited: s.visited, passed: s.passed, settings: s.settings, hunt: s.hunt }),
       merge: (saved, current) => ({
         ...current,
         ...saved,
         settings: { ...defaultSettings, ...(saved?.settings || {}) },
+        hunt: { ...defaultHunt, ...(saved?.hunt || {}) },
       }),
     },
   ),
