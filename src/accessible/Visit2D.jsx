@@ -1,0 +1,259 @@
+// The same visit as the 3D one, as plain HTML pages.
+import { useEffect } from 'react'
+import ArtworkSheet from '../components/ArtworkSheet.jsx'
+import ListenButton from '../components/ListenButton.jsx'
+import PageHeading from '../components/PageHeading.jsx'
+import Poster from '../components/Poster.jsx'
+import Quiz from '../components/Quiz.jsx'
+import { isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
+import { useStore } from '../state/store.js'
+
+export default function Visit2D({ parts }) {
+  const [roomId, sub] = parts
+  const passed = useStore((s) => s.passed)
+  const room = roomById[roomId]
+
+  if (!roomId) return <RoomList />
+  if (!room) return <NotFound />
+  if (!isUnlocked(room, passed)) return <Locked room={room} />
+  if (!sub) return <RoomPage room={room} />
+  if (sub === 'quiz') return <QuizPage room={room} />
+  const artwork = room.artworks.find((a) => a.id === sub)
+  return artwork ? <ArtworkPage room={room} artwork={artwork} /> : <NotFound />
+}
+
+function Crumbs({ room, last }) {
+  return (
+    <nav aria-label="Fil d'Ariane" className="crumbs">
+      <ol>
+        <li>
+          <a href="#/visite">Plan du musée</a>
+        </li>
+        {room && (
+          <li>{last ? <a href={`#/visite/${room.id}`}>Salle {room.number}</a> : <span aria-current="page">Salle {room.number}</span>}</li>
+        )}
+        {last && (
+          <li>
+            <span aria-current="page">{last}</span>
+          </li>
+        )}
+      </ol>
+    </nav>
+  )
+}
+
+function RoomList() {
+  const passed = useStore((s) => s.passed)
+  const visited = useStore((s) => s.visited)
+  const done = rooms.every((r) => passed[r.id])
+  return (
+    <div className="page">
+      <PageHeading title="Plan du musée" />
+      <p className="lead">
+        Huit salles à parcourir dans l'ordre. Dans chaque salle : visitez les œuvres, puis réussissez le quiz pour ouvrir
+        la suivante.
+      </p>
+      {done && <p className="reward reward-title">🌙 Musée complet : tous vos souvenirs du futur sont fixés.</p>}
+      <ol className="room-list">
+        {rooms.map((room) => {
+          const open = isUnlocked(room, passed)
+          const p = roomProgress(room, visited)
+          const status = passed[room.id]
+            ? `Badge gagné : ${room.reward.badge}`
+            : open
+              ? `${p.seen} œuvre${p.seen > 1 ? 's' : ''} vue${p.seen > 1 ? 's' : ''} sur ${p.total}`
+              : `Verrouillée : réussissez le quiz de la salle ${room.number - 1}`
+          const inner = (
+            <>
+              <span className="room-num" aria-hidden="true">
+                {open ? (passed[room.id] ? room.reward.icon : room.number) : '🔒'}
+              </span>
+              <span className="room-text">
+                <span className="room-name">
+                  Salle {room.number} · {room.name}
+                </span>
+                <span className="room-period">{room.period}</span>
+                <span className="room-status">{status}</span>
+              </span>
+            </>
+          )
+          return (
+            <li key={room.id} style={{ '--c': room.color }}>
+              {open ? (
+                <a className="room-card" href={`#/visite/${room.id}`}>
+                  {inner}
+                </a>
+              ) : (
+                <div className="room-card is-locked">{inner}</div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+function RoomPage({ room }) {
+  const visited = useStore((s) => s.visited)
+  const passed = useStore((s) => !!s.passed[room.id])
+  const p = roomProgress(room, visited)
+  const next = nextRoom(room)
+  return (
+    <div className="page" style={{ '--c': room.color }}>
+      <Crumbs room={room} />
+      <PageHeading title={`Salle ${room.number} · ${room.name}`} />
+      <p className="room-period">{room.period}</p>
+      <p className="lead">{room.intro}</p>
+      <ListenButton text={room.intro} id={`intro-${room.id}`} label="Écouter la présentation" />
+
+      <h2>Les œuvres</h2>
+      <ul className="art-grid">
+        {room.artworks.map((a) => (
+          <li key={a.id}>
+            <a className="art-card" href={`#/visite/${room.id}/${a.id}`}>
+              <Poster artwork={a} room={room} faded={!visited[a.id]} decorative />
+              <span className="art-title">{a.title}</span>
+              <span className="art-year">
+                {a.year}
+                {a.kind === 'projection' ? ' · projection' : ''}
+              </span>
+              <span className="art-status">{visited[a.id] ? '✔ Souvenir fixé' : 'Souvenir flou : à visiter'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Le quiz de la salle</h2>
+      <p>
+        Le portrait de <strong>{room.host.name}</strong> ({room.host.role}) garde la salle et pose le quiz.
+      </p>
+      {passed ? (
+        <div className="reward">
+          <p className="reward-title">
+            <span aria-hidden="true">{room.reward.icon}</span> Badge gagné : {room.reward.badge}
+          </p>
+          <p>{room.reward.fragment}</p>
+        </div>
+      ) : (
+        <p>
+          {p.complete
+            ? 'Vous avez vu toutes les œuvres. Le quiz vous attend.'
+            : `Visitez d'abord toutes les œuvres : ${p.seen} sur ${p.total} pour l'instant.`}
+        </p>
+      )}
+      <div className="actions">
+        {(p.complete || passed) && (
+          <a className={`btn${passed ? '' : ' btn-primary'}`} href={`#/visite/${room.id}/quiz`}>
+            {passed ? 'Refaire le quiz' : 'Passer le quiz'}
+          </a>
+        )}
+        {passed && next && (
+          <a className="btn btn-primary" href={`#/visite/${next.id}`}>
+            Salle suivante : {next.name} →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ArtworkPage({ room, artwork }) {
+  const markVisited = useStore((s) => s.markVisited)
+  useEffect(() => markVisited(artwork.id), [artwork.id, markVisited])
+  const i = room.artworks.indexOf(artwork)
+  const prev = room.artworks[i - 1]
+  const next = room.artworks[i + 1]
+  return (
+    <div className="page" style={{ '--c': room.color }}>
+      <Crumbs room={room} last={artwork.title} />
+      <ArtworkSheet
+        artwork={artwork}
+        room={room}
+        Heading={PageHeading}
+        headingProps={{ title: artwork.title, className: 'sheet-title' }}
+      />
+      <nav aria-label="Œuvres de la salle" className="actions pager">
+        {prev && (
+          <a className="btn" href={`#/visite/${room.id}/${prev.id}`}>
+            ← {prev.title}
+          </a>
+        )}
+        {next ? (
+          <a className="btn btn-primary" href={`#/visite/${room.id}/${next.id}`}>
+            Œuvre suivante : {next.title} →
+          </a>
+        ) : (
+          <a className="btn btn-primary" href={`#/visite/${room.id}/quiz`}>
+            Passer le quiz de la salle →
+          </a>
+        )}
+        <a className="btn btn-ghost" href={`#/visite/${room.id}`}>
+          Retour à la salle
+        </a>
+      </nav>
+    </div>
+  )
+}
+
+function QuizPage({ room }) {
+  return (
+    <div className="page" style={{ '--c': room.color }}>
+      <Crumbs room={room} last="Quiz" />
+      <Quiz
+        room={room}
+        Heading={PageHeading}
+        headingProps={{ title: `Quiz · Salle ${room.number} – ${room.name}`, className: 'quiz-title' }}
+        renderActions={({ passed, next }) => (
+          <>
+            {passed && next && (
+              <a className="btn btn-primary" href={`#/visite/${next.id}`}>
+                Entrer dans la salle {next.number} : {next.name} →
+              </a>
+            )}
+            <a className="btn" href={`#/visite/${room.id}`}>
+              Retour à la salle
+            </a>
+            {passed && !next && (
+              <a className="btn btn-primary" href="#/visite">
+                Voir le plan du musée
+              </a>
+            )}
+          </>
+        )}
+      />
+    </div>
+  )
+}
+
+function Locked({ room }) {
+  const previous = rooms[room.index - 1]
+  return (
+    <div className="page">
+      <Crumbs />
+      <PageHeading title={`Salle ${room.number} verrouillée`} />
+      <p>
+        Pour ouvrir « {room.name} », réussissez d'abord le quiz de la salle {previous.number}, « {previous.name} ».
+      </p>
+      <div className="actions">
+        <a className="btn btn-primary" href={`#/visite/${previous.id}`}>
+          Aller à la salle {previous.number}
+        </a>
+      </div>
+    </div>
+  )
+}
+
+function NotFound() {
+  return (
+    <div className="page">
+      <PageHeading title="Page introuvable" />
+      <p>Cette salle ou cette œuvre n'existe pas dans le musée.</p>
+      <div className="actions">
+        <a className="btn btn-primary" href="#/visite">
+          Retour au plan du musée
+        </a>
+      </div>
+    </div>
+  )
+}
