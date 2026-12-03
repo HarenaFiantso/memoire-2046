@@ -2,14 +2,15 @@ import { huntCount, huntRooms, rooms } from '../data/index.js'
 import { useStore } from '../state/store.js'
 
 export default function Header({ mode }) {
-  const badges = useStore((s) => rooms.filter((r) => s.passed[r.id]).length)
+  const passed = useStore((s) => s.passed)
+  const badges = rooms.filter((r) => passed[r.id]).length
   const setSettingsOpen = useStore((s) => s.setSettingsOpen)
   const huntActive = useStore((s) => s.hunt.active)
   const letters = useStore((s) => huntCount(s.hunt.found))
   return (
     <header className="topbar">
       <a href="#/" className="brand" aria-current={mode === 'accueil' ? 'page' : undefined}>
-        <span aria-hidden="true">🌙</span> Mémoire 2046
+        Mémoire <span>2046</span>
       </a>
       <nav aria-label="Modes de visite" className="topnav">
         <a href="#/3d" aria-current={mode === '3d' ? 'page' : undefined}>
@@ -18,10 +19,22 @@ export default function Header({ mode }) {
         <a href="#/visite" aria-current={mode === 'visite' ? 'page' : undefined}>
           Visite accessible
         </a>
+        <a href="#/quetes" aria-current={mode === 'quetes' ? 'page' : undefined}>
+          Quêtes
+        </a>
       </nav>
       <p className="topbar-badges">
-        <span aria-hidden="true">🏅</span> {badges}/{rooms.length}
-        <span className="sr-only"> badges gagnés</span>
+        <span className="pips" aria-hidden="true">
+          {rooms.map((r) => (
+            <span key={r.id} className={`pip${passed[r.id] ? ' is-on' : ''}`} style={{ '--c': r.color }} />
+          ))}
+        </span>
+        <span aria-hidden="true">
+          {badges}/{rooms.length}
+        </span>
+        <span className="sr-only">
+          {badges} badge{badges > 1 ? 's' : ''} sur {rooms.length}
+        </span>
       </p>
       {huntActive && (
         <a className="topbar-hunt" href="#/chasse" aria-current={mode === 'chasse' ? 'page' : undefined}>
