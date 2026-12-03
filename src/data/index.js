@@ -1,5 +1,6 @@
 // Everything (2D, 3D, minimap, Blender script) derives from museum.json.
 import data from './museum.json'
+import { npcs, RIG } from './npcs.js'
 
 // images.json (optional): real photos and credits, keyed by artwork id or "host-<room>".
 const imageFiles = import.meta.glob('./images.json', { eager: true })
@@ -7,12 +8,10 @@ export const images = Object.values(imageFiles)[0]?.default || {}
 
 export const museum = data.museum
 
-// Dimensions in meters, shared with blender/build_museum.py
-export const ROOM = 12 // room side
-export const WALL_H = 4
-export const WALL_T = 0.15 // wall thickness on the room side
-export const DOOR_W = 2.4
-export const DOOR_H = 2.7
+// Dimensions and geometry: see plan.js (shared with the Blender script).
+import * as plan from './plan.js'
+export { DOOR_H, DOOR_W, PARVIS, ROOM, SHAPE_NAMES, shapeOf, WALL_H, WALL_T } from './plan.js'
+const { DOOR_W, PARVIS, ROOM } = plan
 export const EYE = 1.65
 
 const withImage = (item, key) => {
@@ -76,79 +75,23 @@ export const doors = rooms.slice(0, -1).map((from, i) => {
   }
 })
 
-const SIDES = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }
-const SIDE_NAMES = ['N', 'E', 'S', 'W']
-
-export function doorSides(room) {
-  const sides = new Set()
-  for (const d of doors) {
-    const other = d.from === room ? d.to : d.to === room ? d.from : null
-    if (!other) continue
-    const dx = Math.sign(other.grid[0] - room.grid[0])
-    const dz = Math.sign(other.grid[1] - room.grid[1])
-    sides.add(SIDE_NAMES.find((s) => SIDES[s][0] === dx && SIDES[s][1] === dz))
-  }
-  return sides
-}
-
-// Wall boxes of a room: { x, y, z, w (x axis), h (y axis), d (z axis) }
-export function wallBoxes(room) {
-  const ds = doorSides(room)
-  const half = ROOM / 2
-  const out = []
-  for (const side of SIDE_NAMES) {
-    const [dx, dz] = SIDES[side]
-    const alongX = dz !== 0
-    const px = room.cx + dx * (half - WALL_T / 2)
-    const pz = room.cz + dz * (half - WALL_T / 2)
-    const add = (along, len, y, h) =>
-      out.push(
-        alongX
-          ? { x: room.cx + along, y, z: pz, w: len, h, d: WALL_T }
-          : { x: px, y, z: room.cz + along, w: WALL_T, h, d: len },
-      )
-    if (!ds.has(side)) {
-      add(0, ROOM, WALL_H / 2, WALL_H)
-    } else {
-      const seg = (ROOM - DOOR_W) / 2
-      add(-(DOOR_W / 2 + seg / 2), seg, WALL_H / 2, WALL_H)
-      add(DOOR_W / 2 + seg / 2, seg, WALL_H / 2, WALL_H)
-      add(0, DOOR_W, DOOR_H + (WALL_H - DOOR_H) / 2, WALL_H - DOOR_H) // lintel
-    }
-  }
-  return out
-}
-
-// Artworks hang on the door-less walls, in JSON order.
-export function artworkPlacements(room) {
-  const ds = doorSides(room)
-  const free = SIDE_NAMES.filter((s) => !ds.has(s))
-  const counts = free.map(() => 0)
-  room.artworks.forEach((_, i) => counts[i % free.length]++)
-  const out = []
-  let k = 0
-  free.forEach((side, wi) => {
-    const [dx, dz] = SIDES[side]
-    const inset = ROOM / 2 - WALL_T - 0.06
-    for (let j = 0; j < counts[wi]; j++) {
-      const along = (j - (counts[wi] - 1) / 2) * 5.2
-      const artwork = room.artworks[k++]
-      out.push({
-        artwork,
-        room,
-        side,
-        x: room.cx + dx * inset + (dz !== 0 ? along : 0),
-        y: 1.75,
-        z: room.cz + dz * inset + (dx !== 0 ? along : 0),
-        rotY: Math.atan2(-dx, -dz), // the artwork faces into the room
-      })
-    }
-  })
-  return out
-}
+export const doorSides = (room) => plan.doorSides(room, rooms)
+export const wallBoxes = (room) => plan.wallBoxes(room, rooms)
+export const artworkPlacements = (room) => plan.artworkPlacements(room, rooms)
 export const placements = rooms.flatMap(artworkPlacements)
 
 export const spawnOf = (room) => ({ x: room.cx, z: room.cz + 3.4, yaw: 0 })
+
+// Every fixed solid (floors, walls, corners, forecourt): the fallback 3D and the Blender model derive from it.
+export const solids = plan.buildSolids(rooms)
+
+// ---------- Forecourt: the two doors leading outside ----------
+const [firstRoom, honorRoom] = plan.gateRooms(rooms)
+export const gates = [
+  { id: 'entree', room: firstRoom, x: PARVIS.x1, z: firstRoom.cz, label: 'Entrée', isOpen: () => true },
+  { id: 'sortie', room: honorRoom, x: PARVIS.x1, z: honorRoom.cz, label: 'Sortie', isOpen: (passed) => isUnlocked(honorRoom, passed) },
+]
+export const inParvis = (x, z) => plan.insideParvis(x, z, 0)
 
 export function roomAt(x, z) {
   const col = Math.round(x / ROOM)
@@ -156,21 +99,39 @@ export function roomAt(x, z) {
   return rooms.find((r) => r.grid[0] === col && r.grid[1] === row) || null
 }
 
-// Collision: walkable inside a room, or through an already unlocked door.
+// ---------- Collisions ----------
+// Walkable: inside a room (whose corners are not square), on the forecourt,
+// or through an already unlocked door. Obstacles are circles.
 const MARGIN = 0.55
 export const HOST_RADIUS = 0.85 // portrait pedestal, at the center of each room
-export function canWalk(x, z, passed) {
-  for (const r of rooms) {
-    if (Math.abs(x - r.cx) <= ROOM / 2 - MARGIN && Math.abs(z - r.cz) <= ROOM / 2 - MARGIN) {
-      if (Math.hypot(x - CHEST.x, z - CHEST.z) < CHEST.radius) return false
-      return Math.hypot(x - r.cx, z - r.cz) >= HOST_RADIUS
-    }
-  }
+// Obstacles: basin, trees, lanterns, chest, pedestals, characters, mining farm.
+export const obstacles = [
+  ...plan.parvisObstacles(rooms),
+  { x: CHEST.x, z: CHEST.z, r: CHEST.radius },
+  ...rooms.map((r) => ({ x: r.cx, z: r.cz, r: HOST_RADIUS })),
+  ...npcs.map((n) => ({ x: n.x, z: n.z, r: 0.5 })),
+  { x: RIG.x, z: RIG.z, r: RIG.r },
+]
+
+// Is the point in an open space (ignoring obstacles)? Also used by the camera.
+export function inSpace(x, z, passed, margin = MARGIN) {
+  for (const r of rooms) if (plan.insideRoom(r, x, z, margin)) return true
+  if (plan.insideParvis(x, z, margin)) return true
+  const across = DOOR_W / 2 - Math.min(0.35, margin)
   for (const d of doors) {
     if (!isUnlocked(d.to, passed)) continue
-    const along = d.axis === 'x' ? Math.abs(x - d.x) : Math.abs(z - d.z)
-    const across = d.axis === 'x' ? Math.abs(z - d.z) : Math.abs(x - d.x)
-    if (along <= MARGIN + 0.05 && across <= DOOR_W / 2 - 0.35) return true
+    const a = d.axis === 'x' ? Math.abs(x - d.x) : Math.abs(z - d.z)
+    const b = d.axis === 'x' ? Math.abs(z - d.z) : Math.abs(x - d.x)
+    if (a <= margin + 0.08 && b <= across) return true
+  }
+  for (const g of gates) {
+    if (g.isOpen(passed) && Math.abs(x - g.x) <= margin + 0.08 && Math.abs(z - g.z) <= across) return true
   }
   return false
+}
+
+export function canWalk(x, z, passed) {
+  if (!inSpace(x, z, passed)) return false
+  for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r) return false
+  return true
 }
