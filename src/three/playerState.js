@@ -1,13 +1,17 @@
-// Shared by the 3D loop, the minimap and the touch controls.
+// Shared by the 3D loop, the radar and the touch controls.
 // Kept out of React state because it changes 60 times a second.
-import { rooms, spawnOf } from '../data/index.js'
+import { PARVIS, spawnOf } from '../data/index.js'
 
-export const player = { ...spawnOf(rooms[0]), pitch: 0 }
+// The visit starts outdoors, on the forecourt, facing the main door.
+export const player = { ...PARVIS.spawn, pitch: 0 }
 export const input = { joyX: 0, joyY: 0 } // touch joystick, -1 to 1
 
-export function teleportTo(room) {
-  Object.assign(player, spawnOf(room), { pitch: 0, flash: performance.now() }) // flash: fade-in on arrival
+function jump(spot) {
+  // flash: fade-in on arrival; heading: the character looks straight ahead
+  Object.assign(player, spot, { pitch: 0, heading: spot.yaw, flash: performance.now() })
 }
+export const teleportTo = (room) => jump(spawnOf(room))
+export const teleportToParvis = () => jump(PARVIS.spawn)
 
 // Dev only: move the player by hand from the console with __player.
 if (import.meta.env.DEV) window.__player = player
