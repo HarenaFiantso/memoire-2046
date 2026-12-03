@@ -5,6 +5,8 @@
 // #/visite/:room             room page
 // #/visite/:room/quiz        room quiz
 // #/visite/:room/:artwork    artwork sheet
+// #/chasse      treasure hunt
+// #/quetes      characters and side quests
 import { useEffect, useState } from 'react'
 
 const parse = () =>
