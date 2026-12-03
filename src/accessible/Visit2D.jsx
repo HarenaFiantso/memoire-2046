@@ -1,11 +1,12 @@
 // The same visit as the 3D one, as plain HTML pages.
 import { useEffect, useRef } from 'react'
 import ArtworkSheet from '../components/ArtworkSheet.jsx'
+import HoloPanel from '../components/HoloPanel.jsx'
 import ListenButton from '../components/ListenButton.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Poster from '../components/Poster.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { asset, huntCount, huntRooms, isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
+import { asset, holoByRoom, huntCount, huntRooms, isUnlocked, nextRoom, roomById, roomProgress, rooms } from '../data/index.js'
 import { KEYS } from '../data/narration.js'
 import { useStagger, useTilt } from '../lib/motion.js'
 import { useStore } from '../state/store.js'
@@ -183,6 +184,13 @@ function RoomPage({ room }) {
           </li>
         ))}
       </ul>
+
+      {holoByRoom[room.id] && (
+        <>
+          <h2>L'hologramme de la salle</h2>
+          <HoloPanel holo={holoByRoom[room.id]} level="h3" />
+        </>
+      )}
 
       <h2>Le quiz de la salle</h2>
       <p>
