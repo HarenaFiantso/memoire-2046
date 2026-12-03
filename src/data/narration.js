@@ -1,6 +1,7 @@
 // No browser dependency: shared by the site and scripts/generate-audio.mjs,
 // so the Google voice reads exactly the same text.
 
+import { holoNarration } from './holograms.js'
 import { npcNarration } from './npcs.js'
 
 export function splitSentences(text) {
@@ -45,5 +46,7 @@ export function narrationItems(data) {
   }
   // Character lines: each carries the voice profile of its speaker.
   items.push(...npcNarration())
+  // Hologram descriptions, read by the guide.
+  items.push(...holoNarration())
   return items
 }
