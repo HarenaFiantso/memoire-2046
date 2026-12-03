@@ -1,0 +1,16 @@
+
+# Mémoire 2046 (museo360.tech): standalone static site hosted on the same VPS.
+# This block is managed by the museum repository (deploy/attach-caddy.sh), not by
+# the application that owns this web server. The site runs in its own container
+# (Docker project "museo360", files in /opt/museo360). If that container is down,
+# only this domain answers 502.
+museo360.tech {
+	import common
+	reverse_proxy museo360:8080 {
+		import upstream
+	}
+}
+
+www.museo360.tech {
+	redir https://museo360.tech{uri} permanent
+}
