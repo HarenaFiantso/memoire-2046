@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { asset, museum, nextRoom, roomProgress } from '../data/index.js'
 import { KEYS, rewardSpeech } from '../data/narration.js'
 import { speak } from '../lib/speech.js'
-import { useStore } from '../state/store.js'
+import { prefersReduced, useStore } from '../state/store.js'
 import Mnemo from './Mnemo.jsx'
 
 // renderActions({ passed, next }) lets each mode (2D / 3D) offer its own next step.
@@ -15,6 +15,12 @@ export default function Quiz({ room, Heading = 'h2', headingProps = {}, renderAc
   const progress = roomProgress(room, visited)
   const need = museum.quizPassScore
   const next = nextRoom(room)
+
+  // The result appears below the form: scroll it into view.
+  const resultRef = useRef(null)
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ block: 'center', behavior: prefersReduced() ? 'auto' : 'smooth' })
+  }, [result])
 
   const submit = (e) => {
     e.preventDefault()
@@ -104,15 +110,33 @@ export default function Quiz({ room, Heading = 'h2', headingProps = {}, renderAc
         )}
       </form>
 
-      <div role="status" aria-live="polite">
+      <div role="status" aria-live="polite" ref={resultRef}>
         {result && result.passed && (
-          <div className="reward">
-            <p className="reward-icon" aria-hidden="true">
-              {room.reward.icon}
+          <div className="passed">
+            <p className="passed-kicker">
+              Salle {room.number} · {room.name}
             </p>
-            <p className="reward-title">
-              {result.score}/{room.quiz.length} · Badge gagné : {room.reward.badge}
-            </p>
+            <p className="passed-title grad-text">Mission réussie</p>
+            <dl className="passed-stats">
+              <div>
+                <dt>Bonnes réponses</dt>
+                <dd>
+                  {result.score}/{room.quiz.length}
+                </dd>
+              </div>
+              <div>
+                <dt>Badge gagné</dt>
+                <dd>
+                  <span aria-hidden="true">{room.reward.icon}</span> {room.reward.badge}
+                </dd>
+              </div>
+              <div>
+                <dt>Souvenirs fixés</dt>
+                <dd>
+                  {progress.seen}/{progress.total}
+                </dd>
+              </div>
+            </dl>
             <p>{room.reward.fragment}</p>
             {next ? (
               <p>
@@ -124,9 +148,15 @@ export default function Quiz({ room, Heading = 'h2', headingProps = {}, renderAc
           </div>
         )}
         {result && !result.passed && (
-          <div className="reward reward-fail">
-            <p className="reward-title">
-              {result.score}/{room.quiz.length} · Presque ! Il faut {need} bonnes réponses.
+          <div className="passed is-fail">
+            <p className="passed-kicker">
+              Salle {room.number} · {room.name}
+            </p>
+            <p className="passed-title">Presque !</p>
+            <p>
+              <strong>
+                {result.score}/{room.quiz.length} : il faut {need} bonnes réponses.
+              </strong>
             </p>
             <p>Relisez les fiches des œuvres, puis réessayez : vous pouvez recommencer autant de fois que vous voulez.</p>
           </div>
