@@ -33,7 +33,7 @@ Règle de la nuit : le site en ligne doit marcher à tout moment. On fusionne de
 | 20 h 30 – 22 h 00 | Tester sur un vrai téléphone, régler vitesse et sensibilité. | Ouvrir `museum.blend`, décorer les salles 1 et 2 (voir BLENDER.md). Premier export. | Relire toutes les fiches, vérifier GTA VI. Images libres pour les salles 1 à 3. | Déploiement automatique à chaque push. Lire les défis annexes, en choisir un ou deux. |
 | 22 h 00 – 00 h 00 | Intégrer le premier GLB décoré. Effet « souvenir qui s'efface » plus marqué (particules légères). | Salles 3 à 6. Export et test dans le site toutes les heures. | Images des salles 4 à 8, textes alternatifs. Test complet au clavier seul. | Lighthouse sur le site en ligne. Commencer le défi annexe. |
 | **00 h 00** | **Point d'équipe, 10 minutes : démo sur le site en ligne, on décide des bonus.** | | | |
-| 00 h 00 – 02 h 00 | Bonus : chasse au trésor (indices cachés dans les salles). | Salles 7 et 8, salle d'honneur soignée. | Bonus : faux écran d'iPhone 2007 dans la fiche de l'œuvre. | Test au lecteur d'écran (VoiceOver ou NVDA). Défi annexe. |
+| 00 h 00 – 02 h 00 | Bonus : chasse au trésor (faite : une énigme par salle, coffre en salle d'honneur). Relire les énigmes. | Salles 7 et 8, salle d'honneur soignée. | Bonus : faux écran d'iPhone 2007 dans la fiche de l'œuvre. | Test au lecteur d'écran (VoiceOver ou NVDA). Défi annexe. |
 | 02 h 00 – 04 h 00 | Performances : mesurer les images par seconde sur un PC modeste. | Éclairage, textures légères, poids du GLB sous 5 Mo. | Deuxième audit d'accessibilité, corrections. | Écrire le scénario de la démo (3 minutes). |
 | 04 h 00 – 05 h 00 | Dernières fonctionnalités. | Dernier export. | Relecture finale des textes. | Captures d'écran, courte vidéo. |
 | **05 h 00** | **Gel des fonctionnalités. À partir d'ici : corrections de bugs seulement.** | | | |
@@ -46,7 +46,7 @@ Règle de la nuit : le site en ligne doit marcher à tout moment. On fusionne de
 1. Le site en ligne marche de bout en bout (déjà le cas, à ne pas casser).
 2. Décor Blender des salles 1, 2 et de la salle d'honneur : ce sont celles que le jury verra.
 3. Images des œuvres.
-4. Bonus : faux iPhone, puis chasse au trésor.
+4. Bonus : faux iPhone (la chasse au trésor est faite).
 
 ## Scénario de démo (3 minutes)
 
@@ -55,4 +55,6 @@ Règle de la nuit : le site en ligne doit marcher à tout moment. On fusionne de
    Puis s'approcher du portrait au centre, réussir le quiz et montrer la porte qui s'ouvre.
 3. Ouvrir Réglages, « Tout débloquer (mode démo) », se téléporter salle 7 par la mini-carte, montrer le bandeau « Projection ».
 4. Réglages, « Recommencer la visite », passer en visite accessible : naviguer au clavier seul, agrandir le texte, activer le contraste élevé, réussir un quiz.
-5. Conclure sur la salle d'honneur et les 20 ans de la Nuit de l'Info.
+5. Chasse au trésor : la lancer depuis l'accueil, lire l'énigme de la salle 1, ouvrir « La puce Apple M1 » et montrer la lettre gagnée.
+   Si le temps manque, préparer les sept premières lettres avant la démo et ne trouver que la dernière devant le jury.
+6. Conclure sur la salle d'honneur : ouvrir le coffre, puis les 20 ans de la Nuit de l'Info.

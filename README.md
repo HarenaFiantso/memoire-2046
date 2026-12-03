@@ -4,6 +4,8 @@ Le musée des réussites de l'Humanité entre 2006 et 2046. Projet de la Nuit de
 
 On visite huit salles, en 3D ou en pages accessibles. Le guide Mnémo lit chaque œuvre à voix haute. Au centre de chaque salle, le portrait d'une personnalité pose un quiz : le réussir donne un badge et ouvre la porte de la salle suivante. Les œuvres pas encore vues sont floues : ce sont les souvenirs du futur qui s'effacent.
 
+En bonus, une chasse au trésor : une énigme par salle désigne une œuvre, chaque œuvre trouvée donne une lettre, et les huit lettres forment le mot qui ouvre le coffre de la salle d'honneur.
+
 ## Lancer le projet
 
 ```bash
@@ -59,17 +61,19 @@ src/
   state/store.js         état global (zustand + localStorage)
   lib/
     speech.js            lecture à voix haute, phrase par phrase
-    router.js            mini-routeur par hash (#/3d, #/visite/…)
+    router.js            mini-routeur par hash (#/3d, #/visite/…, #/chasse)
   components/            partagés par les deux modes
     ArtworkSheet.jsx     fiche d'une œuvre
     Quiz.jsx             quiz, badge, déblocage
     Settings.jsx         réglages d'accessibilité
     Credits.jsx          page des crédits (#/credits)
+    Hunt.jsx             page de la chasse au trésor (#/chasse)
+    HuntPanel.jsx        règle, lettres, énigmes, coffre (page 2D et fenêtre 3D)
     Modal, Poster, ListenButton, Subtitles, Header, Home, Mnemo, PageHeading
   accessible/Visit2D.jsx visite accessible : plan, salle, œuvre, quiz
   three/                 chargé seulement si on ouvre la visite 3D
-    Museum3D.jsx         canvas + fenêtres (fiche, quiz)
-    Scene.jsx            architecture, lumières, œuvres, portraits, portes, poussières
+    Museum3D.jsx         canvas + fenêtres (fiche, quiz, chasse)
+    Scene.jsx            architecture, lumières, œuvres, portraits, portes, coffre, poussières
     materials.js         matériaux PBR et textures
     Player.jsx           déplacement clavier / souris / tactile, collisions
     Hud.jsx              salle en cours, mini-carte, joystick
@@ -88,7 +92,8 @@ docs/
   "museum": {
     "name": "Mémoire 2046",
     "quizPassScore": 2,                 // bonnes réponses nécessaires
-    "guide": { "name": "Mnémo", "role": "…", "welcome": "…" }
+    "guide": { "name": "Mnémo", "role": "…", "welcome": "…" },
+    "hunt": { "intro": "Règle du jeu.", "badge": "Chasseur de souvenirs", "treasure": "Texte lu à l'ouverture du coffre." }
   },
   "rooms": [
     {
@@ -101,6 +106,11 @@ docs/
       "intro": "Texte dit par Mnémo à l'entrée de la salle.",
       "host": { "name": "Steve Jobs", "role": "cofondateur d'Apple" },  // portrait qui pose le quiz
       "reward": { "badge": "Pouce agile", "icon": "📱", "fragment": "Souvenir fixé : …" },
+      "hunt": {                         // chasse au trésor, facultatif
+        "clue": "Énigme qui désigne une œuvre de la salle, sans la nommer.",
+        "answer": "apple-m1",           // id de l'œuvre à ouvrir
+        "letter": "M"                   // lettre gagnée
+      },
       "artworks": [
         {
           "id": "iphone-2007",
@@ -127,6 +137,7 @@ Règles :
 - Les œuvres s'accrochent toutes seules aux murs sans porte. Quatre œuvres par salle au maximum avec le plan actuel.
 - Après avoir changé `grid`, ou ajouté ou retiré une œuvre, relancer `npm run blender`. Attention : cette commande écrase `museum.blend`.
 - Une œuvre `"kind": "projection"` porte un bandeau « Projection » partout. Sa description doit dire que ce n'est pas un fait.
+- Chasse au trésor : les lettres des salles, lues dans l'ordre de la visite, forment le mot du coffre (aujourd'hui « MÉMOIRES »). Changer une lettre change le mot. Une salle sans champ `hunt` ne compte pas dans la chasse. Le coffre est posé dans la dernière salle.
 
 ### Photos et portraits
 
@@ -167,7 +178,7 @@ Pour la voix de Google Cloud Text-to-Speech, la même sur tous les appareils :
 
 3. Lancer `npm run audio`.
 
-Le script écrit un MP3 par texte dans `public/audio/` (48 textes, environ 16 500 caractères), et le site les lit à la place de la voix du navigateur. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
+Le script écrit un MP3 par texte dans `public/audio/` (58 textes, environ 17 600 caractères), et le site les lit à la place de la voix du navigateur. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
 
 Option : `GOOGLE_TTS_VOICE=fr-FR-Neural2-A` dans `.env.local` impose une voix. Par défaut le script prend la plus naturelle disponible (Chirp 3 HD, puis Studio, Neural2, WaveNet).
 
@@ -178,7 +189,8 @@ Option : `GOOGLE_TTS_VOICE=fr-FR-Neural2-A` dans `.env.local` impose une voix. P
 - Réglages : taille du texte (100 à 175 %), contraste élevé, animations réduites, sous-titres, vitesse de la voix.
 - `prefers-reduced-motion` est respecté par défaut.
 - Sous-titres : la phrase lue est surlignée dans la fiche, ou affichée dans un bandeau.
-- Audit axe-core (WCAG 2.1 A et AA, bonnes pratiques) : aucune violation sur l'accueil, le plan, une salle, une œuvre, un quiz, la vue 3D et les réglages. À refaire avec Lighthouse sur le site déployé.
+- Chasse au trésor : elle se joue en entier dans les deux modes, au clavier comme au lecteur d'écran. Les énigmes sont des textes (et peuvent être écoutées), la lettre gagnée est annoncée, et le coffre s'ouvre aussi par un bouton, sans avoir à viser en 3D.
+- Audit axe-core (WCAG 2.1 A et AA, bonnes pratiques) : aucune violation sur l'accueil, le plan, une salle, une œuvre, un quiz, la chasse au trésor, la vue 3D et les réglages. À refaire avec Lighthouse sur le site déployé.
 
 ## Déploiement
 
@@ -221,4 +233,5 @@ Le site reste statique et ses chemins sont relatifs : `dist/` peut aussi se dép
 - GTA VI : la fiche dit que la sortie est « fixée au 19 novembre 2026 ». Confirmer que le jeu est bien sorti et ajuster la phrase.
 - Voix : lancer `npm run audio` avec une clé Google avant le rendu. Le script n'a pas encore tourné avec une vraie clé : écouter deux ou trois fiches après la génération.
 - Photos : relire `docs/CREDITS.md` et la page `#/credits`.
-- Bonus pas encore faits : chasse au trésor, faux écran d'iPhone 2007.
+- Chasse au trésor : faire la chasse une fois en entier sur un téléphone avant la démo.
+- Bonus pas encore fait : faux écran d'iPhone 2007.
