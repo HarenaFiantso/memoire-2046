@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { artworkById, isUnlocked, ROOM, roomById, roomProgress, rooms } from '../data/index.js'
+import {
+  artworkById,
+  huntComplete,
+  huntCount,
+  huntRooms,
+  isUnlocked,
+  ROOM,
+  roomById,
+  roomProgress,
+  rooms,
+} from '../data/index.js'
 import { speak } from '../lib/speech.js'
 import { prefersReduced, useStore } from '../state/store.js'
 import { input, player, teleportTo } from './playerState.js'
@@ -19,6 +29,11 @@ export default function Hud() {
   const progress = roomProgress(room, visited)
   const done = !!passed[room.id]
   const [help, setHelp] = useState(true)
+  const hunt = useStore((s) => s.hunt)
+  const setHuntOpen = useStore((s) => s.setHuntOpen)
+  const letters = huntCount(hunt.found)
+  const chestReady = huntComplete(hunt.found) && !hunt.opened
+  const clueFound = !!hunt.found[room.id]
 
   // Mnémo introduces each room the first time it is entered.
   useEffect(() => {
@@ -46,6 +61,32 @@ export default function Hud() {
           {done ? 'Refaire le quiz' : progress.complete ? 'Passer le quiz' : 'Quiz (visitez d’abord les œuvres)'}
         </button>
         <p className="hud-host">Gardien de la salle : {room.host.name}</p>
+        {hunt.active && room.hunt && (
+          <p className={clueFound ? 'hud-clue' : 'hud-clue hud-clue-open'}>
+            <span aria-hidden="true">🗝️</span>{' '}
+            {clueFound ? (
+              <>
+                Énigme résolue : lettre <strong>{room.hunt.letter}</strong>
+              </>
+            ) : (
+              <>
+                <span className="sr-only">Énigme de la salle : </span>« {room.hunt.clue} »
+              </>
+            )}
+          </p>
+        )}
+        <button
+          type="button"
+          className={`btn${chestReady ? ' btn-primary' : hunt.active ? '' : ' btn-ghost'}`}
+          onClick={() => setHuntOpen(true)}
+        >
+          <span aria-hidden="true">🗝️</span>{' '}
+          {chestReady
+            ? 'Ouvrir le coffre'
+            : hunt.active
+              ? `Chasse au trésor · ${letters}/${huntRooms.length}`
+              : 'Chasse au trésor'}
+        </button>
       </section>
 
       {help && (
@@ -80,6 +121,7 @@ export default function Hud() {
       <p className="sr-only" role="status" aria-live="polite">
         Salle {room.number}, {room.name}. {near ? `Œuvre à proximité : ${near.title}. Touche E pour l'ouvrir.` : ''}
         {!near && nearHost ? `Portrait de ${room.host.name}. Touche E pour le quiz.` : ''}
+        {hunt.active ? ` Chasse au trésor : ${letters} lettre${letters > 1 ? 's' : ''} sur ${huntRooms.length}.` : ''}
       </p>
 
       <Fade />

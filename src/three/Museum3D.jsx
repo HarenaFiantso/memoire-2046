@@ -1,10 +1,11 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect } from 'react'
 import ArtworkSheet from '../components/ArtworkSheet.jsx'
+import HuntPanel from '../components/HuntPanel.jsx'
 import Modal from '../components/Modal.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { artworkById, EYE, roomById } from '../data/index.js'
+import { artworkById, EYE, isUnlocked, roomById } from '../data/index.js'
 import { stop } from '../lib/speech.js'
 import { useStore } from '../state/store.js'
 import Hud from './Hud.jsx'
@@ -16,13 +17,16 @@ export default function Museum3D() {
   const quizRoomId = useStore((s) => s.quizRoomId)
   const closeArtwork = useStore((s) => s.closeArtwork)
   const closeQuiz = useStore((s) => s.closeQuiz)
+  const huntOpen = useStore((s) => s.huntOpen)
+  const setHuntOpen = useStore((s) => s.setHuntOpen)
+  const passed = useStore((s) => s.passed)
   const artwork = activeArtworkId ? artworkById[activeArtworkId] : null
   const quizRoom = quizRoomId ? roomById[quizRoomId] : null
 
   // Close anything left open when leaving the 3D visit.
   useEffect(
     () => () => {
-      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null })
+      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null, huntOpen: false })
       document.body.style.cursor = ''
     },
     [],
@@ -33,7 +37,7 @@ export default function Museum3D() {
       <PageHeading title="Visite en 3D" className="sr-only" />
       <p className="sr-only">
         Musée en trois dimensions. Touches Z, Q, S, D ou flèches pour se déplacer, touche E pour ouvrir l'œuvre la plus
-        proche. Le plan du musée et le quiz sont accessibles avec la touche Tabulation. Le même contenu existe en{' '}
+        proche. Le plan du musée, le quiz et la chasse au trésor sont accessibles avec la touche Tabulation. Le même contenu existe en{' '}
         <a href="#/visite">visite accessible</a>.
       </p>
       <Canvas
@@ -78,6 +82,35 @@ export default function Museum3D() {
                   }}
                 >
                   Entrer dans la salle {next.number} : {next.name} →
+                </button>
+              ) : null
+            }
+          />
+        </Modal>
+      )}
+      {huntOpen && (
+        <Modal
+          onClose={() => {
+            stop()
+            setHuntOpen(false)
+          }}
+          labelledBy="chasse-titre"
+          wide
+        >
+          <HuntPanel
+            headingProps={{ id: 'chasse-titre' }}
+            renderGo={(room) =>
+              isUnlocked(room, passed) ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    stop()
+                    setHuntOpen(false)
+                    teleportTo(room)
+                  }}
+                >
+                  Aller à la salle {room.number}
                 </button>
               ) : null
             }

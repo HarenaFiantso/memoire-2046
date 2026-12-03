@@ -6,9 +6,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
   asset,
+  CHEST,
   DOOR_H,
   DOOR_W,
   doors,
+  huntComplete,
+  huntRooms,
   isUnlocked,
   placements,
   ROOM,
@@ -65,6 +68,7 @@ export default function Scene() {
       {doors.map((d) => (
         <Door key={d.id} d={d} />
       ))}
+      <Chest />
       <Motes />
       <Player />
     </>
@@ -215,6 +219,14 @@ function Artwork({ p }) {
   const anim = useRef({ veil: visited ? 0 : 1, hover: 0, pop: 0, wasVisited: visited })
   const [hovered, setHovered] = useState(false)
 
+  // Treasure hunt: the earned letter shows on the frame of the artwork the riddle pointed to.
+  const letter = useStore((s) => {
+    const clue = p.room.hunt
+    return s.hunt.active && clue && clue.answer === p.artwork.id && s.hunt.found[p.room.id] ? clue.letter : null
+  })
+  const badge = useMemo(() => (letter ? toTexture(drawMarker(letter, '#ffd24a')) : null), [letter])
+  useEffect(() => () => badge?.dispose(), [badge])
+
   const [sharp, faded] = useMemo(() => {
     const sharpCanvas = drawPoster(document.createElement('canvas'), p.artwork, p.room)
     const fadedCanvas = drawFaded(document.createElement('canvas'), sharpCanvas)
@@ -296,6 +308,12 @@ function Artwork({ p }) {
           <planeGeometry args={[1.8, 2.3]} />
           <meshBasicMaterial ref={veil} map={faded} transparent toneMapped={false} />
         </mesh>
+        {badge && (
+          <mesh position={[1.02, 1.27, 0.1]}>
+            <circleGeometry args={[0.24, 40]} />
+            <meshBasicMaterial map={badge} transparent toneMapped={false} />
+          </mesh>
+        )}
         {/* picture light above the frame */}
         <mesh position={[0, 1.42, 0.12]} material={M.steel}>
           <boxGeometry args={[0.9, 0.05, 0.14]} />
@@ -305,6 +323,106 @@ function Artwork({ p }) {
           <meshBasicMaterial color={WARM} toneMapped={false} />
         </mesh>
       </group>
+    </group>
+  )
+}
+
+// ---------- Treasure hunt chest ----------
+// It glows once the eight letters are collected, then opens and lets the secret word float.
+// Clicking it opens the hunt.
+const HUNT_WORD = huntRooms.map((r) => r.hunt.letter).join('')
+
+function Chest() {
+  const M = getMaterials()
+  const active = useStore((s) => s.hunt.active)
+  const complete = useStore((s) => huntComplete(s.hunt.found))
+  const opened = useStore((s) => s.hunt.opened)
+  const setHuntOpen = useStore((s) => s.setHuntOpen)
+  const lid = useRef(null)
+  const glow = useRef(null)
+  const word = useRef(null)
+  const anim = useRef({ open: opened ? 1 : 0 })
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6a3f1c', roughness: 0.72, metalness: 0.05 }), [])
+  const wordTexture = useMemo(() => toTexture(drawNameplate(HUNT_WORD, 'Le trésor du musée', '#ffd24a')), [])
+  useEffect(
+    () => () => {
+      wood.dispose()
+      wordTexture.dispose()
+    },
+    [wood, wordTexture],
+  )
+
+  useFrame(({ clock }, dt) => {
+    const a = anim.current
+    const still = prefersReduced()
+    const target = opened ? 1 : 0
+    a.open = still ? target : damp(a.open, target, 2.4, dt)
+    if (lid.current) lid.current.rotation.x = -1.9 * a.open
+    const pulse = still ? 1 : 0.82 + 0.18 * Math.sin(clock.elapsedTime * 2.4)
+    if (glow.current) {
+      glow.current.opacity = opened ? 0.55 * a.open * pulse : complete ? 0.4 * pulse : active ? 0.12 : 0
+    }
+    if (word.current) {
+      word.current.visible = a.open > 0.5
+      word.current.position.y = 1.8 + (still ? 0 : Math.sin(clock.elapsedTime * 1.3) * 0.05)
+      word.current.material.opacity = Math.min(1, (a.open - 0.5) * 2.5)
+    }
+  })
+
+  return (
+    <group
+      position={[CHEST.x, 0, CHEST.z]}
+      rotation-y={CHEST.rotY}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (e.delta < CLICK) setHuntOpen(true)
+      }}
+      {...pointer}
+    >
+      {/* box */}
+      <mesh position={[0, 0.31, 0]} material={wood}>
+        <boxGeometry args={[1.25, 0.62, 0.78]} />
+      </mesh>
+      {[-0.44, 0.44].map((x) => (
+        <mesh key={x} position={[x, 0.31, 0]} material={M.gold}>
+          <boxGeometry args={[0.09, 0.64, 0.8]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.5, 0.4]} material={M.gold}>
+        <boxGeometry args={[0.2, 0.24, 0.05]} />
+      </mesh>
+      {/* lid, hinged on the back edge */}
+      <group ref={lid} position={[0, 0.62, -0.39]}>
+        <mesh position={[0, 0.13, 0.39]} material={wood}>
+          <boxGeometry args={[1.25, 0.26, 0.78]} />
+        </mesh>
+        {[-0.44, 0.44].map((x) => (
+          <mesh key={x} position={[x, 0.13, 0.39]} material={M.gold}>
+            <boxGeometry args={[0.09, 0.28, 0.8]} />
+          </mesh>
+        ))}
+      </group>
+      {/* golden glow */}
+      <mesh position={[0, 0.95, 0.05]}>
+        <planeGeometry args={[2.8, 2.8]} />
+        <meshBasicMaterial
+          ref={glow}
+          map={glowTexture()}
+          color="#ffd24a"
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      {opened && <pointLight position={[0, 1, 0.3]} color="#ffd24a" intensity={7} distance={5} decay={2} />}
+      {/* the secret word, once the chest is open */}
+      <mesh ref={word} position={[0, 1.8, 0]} visible={false}>
+        <planeGeometry args={[2, 0.55]} />
+        <meshBasicMaterial map={wordTexture} transparent side={THREE.DoubleSide} toneMapped={false} />
+      </mesh>
     </group>
   )
 }

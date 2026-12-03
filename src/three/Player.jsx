@@ -11,7 +11,7 @@ const NEAR = 3.4 // meters within which an artwork counts as near
 const NEAR_HOST = 2.6
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
-const isPaused = (s) => !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen
+const isPaused = (s) => !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen || s.huntOpen
 
 export default function Player() {
   const { camera, gl } = useThree()
