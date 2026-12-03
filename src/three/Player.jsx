@@ -2,7 +2,7 @@
 // Reads e.code (physical key position) so ZQSD on AZERTY matches WASD on QWERTY.
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
-import { canWalk, EYE, inSpace, obstacles, PARVIS, placements, roomAt } from '../data/index.js'
+import { canWalk, EYE, holoByRoom, inSpace, obstacles, PARVIS, placements, roomAt } from '../data/index.js'
 import { npcs, RIG } from '../data/npcs.js'
 import { prefersReduced, useStore } from '../state/store.js'
 import { artworkActions, interact } from './actions.js'
@@ -13,14 +13,14 @@ const TURN = 1.9 // rad/s
 const NEAR = 3.4 // meters within which an artwork counts as near
 const NEAR_HOST = 2.6
 const NEAR_NPC = 2.1
-const NEAR_THING = 2.3 // lantern, mining farm
+const NEAR_THING = 2.3 // lantern, mining farm, hologram
 const CAM_BACK = 4.3 // camera distance in RPG view
 const CAM_SIDE = 0.8 // offset over the right shoulder
 const CAM_UP = 2.45
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 const isPaused = (s) =>
-  !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen || !!s.menu || s.briefing || !!s.talk || s.mining
+  !!s.activeArtworkId || !!s.quizRoomId || s.settingsOpen || !!s.menu || s.briefing || !!s.talk || s.mining || !!s.holo
 const BULKY = obstacles.filter((o) => o.r >= 0.8)
 const damp = (value, target, speed, dt) => value + (target - value) * (1 - Math.exp(-speed * dt))
 
@@ -197,6 +197,10 @@ export default function Player() {
           if (!s.quests.lanterns[i] && Math.hypot(l.x - player.x, l.z - player.z) < NEAR_THING) nearThing = `lanterne-${i}`
         })
       } else if (Math.hypot(RIG.x - player.x, RIG.z - player.z) < NEAR_THING + 0.4) nearThing = 'ferme'
+      else {
+        const h = room && holoByRoom[room.id]
+        if (h && Math.hypot(h.x - player.x, h.z - player.z) < NEAR_THING) nearThing = 'holo'
+      }
     }
     if (nearThing !== s.nearThing) useStore.setState({ nearThing })
 

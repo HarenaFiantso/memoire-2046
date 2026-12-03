@@ -43,6 +43,9 @@ export function mainAction(s = useStore.getState()) {
       ? { label: 'Ouvrir la ferme de minage', run: () => s.setMining(true) }
       : { label: 'Parler à Nour de sa ferme', run: () => s.openTalk('nour') }
   }
+  if (s.nearThing === 'holo') {
+    return { label: 'Regarder l’hologramme', run: () => s.openHolo(s.currentRoomId) }
+  }
   if (s.nearThing?.startsWith('lanterne-')) {
     const i = Number(s.nearThing.split('-')[1])
     return { label: 'Allumer la lanterne', run: () => s.lightLantern(i) }

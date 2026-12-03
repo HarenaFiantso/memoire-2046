@@ -1,11 +1,12 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect } from 'react'
 import ArtworkSheet from '../components/ArtworkSheet.jsx'
+import HoloPanel from '../components/HoloPanel.jsx'
 import MiningPanel from '../components/MiningPanel.jsx'
 import Modal from '../components/Modal.jsx'
 import PageHeading from '../components/PageHeading.jsx'
 import Quiz from '../components/Quiz.jsx'
-import { artworkById, EYE, roomById } from '../data/index.js'
+import { artworkById, EYE, holoByRoom, roomById } from '../data/index.js'
 import { npcById } from '../data/npcs.js'
 import { stop } from '../lib/speech.js'
 import { useStore } from '../state/store.js'
@@ -27,13 +28,15 @@ export default function Museum3D() {
   const talk = useStore((s) => s.talk)
   const mining = useStore((s) => s.mining)
   const setMining = useStore((s) => s.setMining)
+  const holo = useStore((s) => (s.holo ? holoByRoom[s.holo] : null))
+  const closeHolo = useStore((s) => s.closeHolo)
   const artwork = activeArtworkId ? artworkById[activeArtworkId] : null
   const quizRoom = quizRoomId ? roomById[quizRoomId] : null
 
   // Close anything left open when leaving the 3D visit.
   useEffect(
     () => () => {
-      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null, nearNpc: null, nearThing: null, menu: null, talk: null, mining: false })
+      useStore.setState({ activeArtworkId: null, quizRoomId: null, nearArtworkId: null, nearNpc: null, nearThing: null, menu: null, talk: null, mining: false, holo: null })
       document.body.style.cursor = ''
     },
     [],
@@ -46,8 +49,8 @@ export default function Museum3D() {
         Musée en trois dimensions. La visite commence dehors, sur le parvis, au coucher du soleil. Touches Z, Q, S, D ou
         flèches pour se déplacer, touche E pour agir : parler à un personnage, ouvrir l'œuvre la plus proche ou le quiz.
         Devant un tableau : L pour l'écouter, F pour le photographier, R pour redresser son cadre. Touche V pour changer
-        de vue, M pour la carte, Échap pour le menu : progression, quêtes, chasse au trésor, réglages. L'objectif, le
-        radar et le menu sont aussi accessibles avec la touche Tabulation. Le même contenu existe en{' '}
+        de vue. Dans chaque salle, un projecteur montre un hologramme : E pour le regarder et lire sa description. M
+        pour la carte, Échap pour le menu : progression, quêtes, chasse au trésor, réglages. L'objectif, le radar et le menu sont aussi accessibles avec la touche Tabulation. Le même contenu existe en{' '}
         <a href="#/visite">visite accessible</a>, et les <a href="#/quetes">quêtes annexes</a> aussi.
       </p>
       <Canvas
@@ -102,6 +105,18 @@ export default function Museum3D() {
       {mining && (
         <Modal onClose={() => setMining(false)} labelledBy="mine-titre" wide>
           <MiningPanel headingProps={{ id: 'mine-titre' }} />
+        </Modal>
+      )}
+      {holo && (
+        <Modal
+          onClose={() => {
+            stop()
+            closeHolo()
+          }}
+          labelledBy="holo-titre"
+          wide
+        >
+          <HoloPanel holo={holo} headingProps={{ id: 'holo-titre' }} autoPlay />
         </Modal>
       )}
       {menu && <PauseMenu />}
