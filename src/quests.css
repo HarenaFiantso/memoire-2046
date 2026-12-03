@@ -1,0 +1,549 @@
+/* Characters, side quests, mining farm, dialogue.
+   Muted: graphite, ivory text, a single golden accent. Sizes are in rem. */
+
+/* ---------- Toast ---------- */
+.toast-zone {
+  position: fixed;
+  top: calc(var(--topbar-h) + 0.75rem);
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.toast {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  background: var(--glass);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Quest cards ---------- */
+.lead {
+  max-width: 62rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.quest-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.1rem;
+  margin: 1.2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.quest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.quest-card.is-done {
+  border-color: var(--accent);
+}
+.quest-guide {
+  margin: 1.2rem 0;
+}
+.quest-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.quest-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.npc-face {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.quest-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.quest-title::after {
+  display: none;
+}
+.quest-who {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.quest-who strong {
+  color: var(--text);
+}
+.quest-state {
+  flex: none;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 99rem;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.quest-state.is-done {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.quest-line {
+  margin: 0;
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 3px solid var(--accent);
+  line-height: 1.55;
+}
+.quest-line p {
+  margin: 0;
+}
+.quest-goal {
+  margin: 0.2rem 0 0;
+}
+.quest-card > .btn,
+.quest-topic > .btn {
+  align-self: flex-start;
+}
+.quest-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quest-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.quest-steps .btn {
+  margin-left: auto;
+}
+.quest-talk {
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+.quest-talk summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.quest-topic {
+  margin-top: 0.8rem;
+}
+.quest-topic p {
+  margin: 0 0 0.45rem;
+  line-height: 1.5;
+}
+.quest-q {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.quest-done {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  font-weight: 700;
+}
+
+/* ---------- Photo album ---------- */
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.album-shot {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel-2);
+}
+.album-shot a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.album-shot img,
+.album-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  font-size: 2.4rem;
+}
+.album-caption {
+  display: block;
+  padding: 0.3rem 0.45rem 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+/* ---------- Mining farm ---------- */
+.mine {
+  display: grid;
+  gap: 0.8rem;
+}
+.mine > h2,
+.mine > h3 {
+  margin: 0;
+}
+.mine .hint {
+  margin: 0;
+}
+.mine-top {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+.mine-btn {
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+  padding: 0.9rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mine-btn:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-2));
+}
+.mine-btn:active .mine-coin {
+  transform: scale(0.92);
+}
+.mine-coin {
+  display: grid;
+  place-items: center;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.mine-btn-label {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mine-btn-gain {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.mine-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+.mine-stats div {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel-2);
+}
+.mine-stats dt {
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mine-stats dd {
+  margin: 0.1rem 0 0;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.mine-stats abbr {
+  font-size: 1rem;
+  text-decoration: none;
+}
+.mine-energy {
+  padding: 0.6rem 0.8rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.mine-energy p {
+  margin: 0 0 0.45rem;
+}
+.mine-energy.is-saturated {
+  border-color: var(--bad);
+  border-style: dashed;
+}
+.mine-warning {
+  min-height: 1.5em;
+  margin: 0.45rem 0 0 !important;
+  color: var(--bad);
+  font-weight: 700;
+}
+.mine-shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mine-up {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.7rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mine-up:hover:not([disabled]) {
+  border-color: var(--accent);
+}
+.mine-up[disabled] {
+  cursor: not-allowed;
+  opacity: 1;
+  color: var(--muted);
+  border-style: dashed;
+}
+.mine-up-icon {
+  grid-row: span 3;
+  align-self: center;
+  font-size: 1.7rem;
+}
+.mine-up-name {
+  font-weight: 700;
+}
+.mine-up-owned {
+  color: var(--accent);
+}
+.mine-up[disabled] .mine-up-owned {
+  color: inherit;
+}
+.mine-up-effect {
+  font-size: 0.88rem;
+}
+.mine-up-cost {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Artwork sheet: quest actions ---------- */
+.sheet-quests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+.sheet.is-tilted .poster {
+  transform: rotate(-4deg);
+  transition: transform 0.4s ease;
+}
+html[data-motion='reduced'] .sheet.is-tilted .poster {
+  transition: none;
+}
+
+/* ---------- Dialogue (3D visit) ---------- */
+.talk {
+  width: min(58rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: min(70dvh, 34rem);
+  margin: auto auto 1rem;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--glass);
+  color: var(--text);
+  overflow: auto;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+}
+.talk::backdrop {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55));
+}
+.talk-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2rem;
+  padding: 1.1rem 1.3rem 1.2rem;
+}
+.talk-who {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  width: 9.5rem;
+  text-align: center;
+}
+.talk-name {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.7rem;
+}
+.talk-name::after {
+  display: none;
+}
+.talk-role {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.talk-q {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.talk-text {
+  min-height: 4.6em;
+  margin: 0 0 0.9rem;
+  font-size: 1.2rem;
+  line-height: 1.55;
+  cursor: default;
+}
+.talk-rest {
+  visibility: hidden;
+}
+.talk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 40rem) {
+  .talk-inner {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    padding: 0.8rem 0.9rem 0.9rem;
+  }
+  .talk-who {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    width: auto;
+    text-align: left;
+  }
+  .talk-who .npc-face {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+  .talk-text {
+    font-size: 1.05rem;
+  }
+  .mine-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 3D visit HUD: quests, view, artwork actions ---------- */
+.hud-quests {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.55rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 0.95rem;
+}
+.hud-quests strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.hud > .hud-top {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+}
+.hud-top .hud-menu {
+  position: static;
+}
+.hud-top .btn {
+  background: var(--glass);
+}
+.hud > .hud-near {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: max-content;
+}
+.hud-near .btn:not(.btn-primary) {
+  background: var(--glass);
+  font-size: 1.05rem;
+}
+.hud > .hud-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.bigmap-wrap {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 4fr;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+.bigmap-parvis {
+  aspect-ratio: auto;
+  height: 100%;
+}
+@media (max-width: 40rem) {
+  .bigmap-wrap {
+    grid-template-columns: 1fr;
+  }
+  .hud-top .hud-view kbd,
+  .hud-quests {
+    display: none;
+  }
+  /* Small screens: View and Menu buttons on top, objective and radar below. */
+  .hud > .hud-mission {
+    top: 4.1rem;
+    width: calc(100% - 9.25rem);
+  }
+}
+html[data-contrast='high'] .quest-card,
+html[data-contrast='high'] .mine-up,
+html[data-contrast='high'] .mine-stats div,
+html[data-contrast='high'] .talk {
+  border-width: 2px;
+}
