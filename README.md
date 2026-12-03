@@ -6,6 +6,10 @@ On visite huit salles, en 3D ou en pages accessibles. Le guide Mnémo lit chaque
 
 En bonus, une chasse au trésor : une énigme par salle désigne une œuvre, chaque œuvre trouvée donne une lettre, et les huit lettres forment le mot qui ouvre le coffre de la salle d'honneur.
 
+La visite commence dehors, sur un parvis au coucher du soleil. Cinq personnages de fiction y attendent, et dans la salle 1 : Mnémo le guide, Nour, Basile, Inès et Maël. Chacun parle avec sa propre voix et quatre d'entre eux confient une quête annexe : miner 2 046 satoshis sans saturer le réseau électrique, redresser trois cadres penchés, photographier cinq œuvres, allumer les quatre lanternes du parvis.
+
+L'interface reprend les codes d'un jeu de rôle en monde ouvert : écran titre, vue à la troisième personne derrière son personnage, dialogues à choix, objectif en cours, radar, menu pause à onglets, bandeau « Mission réussie ». Les couleurs sont volontairement sobres : du noir, du blanc cassé et un seul doré.
+
 ## Lancer le projet
 
 ```bash
@@ -21,19 +25,26 @@ Puis ouvrir http://localhost:5173.
 | `npm run build` | site statique dans `dist/` |
 | `npm run preview` | sert `dist/` en local, pour tester avant de déployer |
 | `npm run lint` | vérifie le code de `src/` |
-| `npm run blender` | régénère `blender/museum.blend` et `public/models/museum.glb` |
-| `npm run audio` | génère la voix du guide avec Google Cloud Text-to-Speech (voir « Voix du guide ») |
+| `npm run plan` | écrit `blender/plan.json`, le plan du musée lu par Blender |
+| `npm run blender` | lance `npm run plan`, puis régénère `blender/museum.blend` et `public/models/museum.glb` |
+| `npm run audio` | génère les voix avec Google Cloud Text-to-Speech (voir « Voix du guide et des personnages ») |
 
 ## Architecture
 
-Une seule source de contenu, `src/data/museum.json`, alimente tout le reste : les deux modes de visite, les quiz, la mini-carte, les collisions et le script Blender.
+Une seule source de contenu, `src/data/museum.json`, alimente tout le reste : les deux modes de visite, les quiz, le radar et la carte, les collisions et le script Blender.
+
+La géométrie a elle aussi une seule source, `src/data/plan.js` : la forme de chaque salle, le parvis, les murs et les obstacles. Le site s'en sert pour les collisions, le radar et le décor de secours ; `npm run plan` l'écrit dans `blender/plan.json`, que Blender relit pour construire le modèle. Le site et le modèle ne peuvent donc pas diverger.
 
 ```
-museum.json ──► data/index.js ──┬─► accessible/   pages HTML (mode 2D)
- (salles, œuvres, quiz, plan)   ├─► three/        scène 3D, joueur, HUD, mini-carte
-                                └─► blender/build_museum.py ──► museum.glb ──► three/
-state/store.js   progression + réglages, sauvegardés dans le navigateur (commun aux 2 modes)
-lib/speech.js    guide vocal (MP3 Google si présents, sinon Web Speech API) + sous-titres
+museum.json ─┐                  ┌─► accessible/   pages HTML (mode 2D)
+ (contenu)   ├─► data/index.js ─┤
+data/plan.js ┘                  └─► three/        scène 3D, joueur, HUD, radar, carte
+ (géométrie) └─► scripts/export-plan.mjs ─► blender/plan.json
+                   └─► blender/build_museum.py ─► museum.glb ─► three/
+data/npcs.js     personnages, dialogues, quêtes, ferme de minage (commun aux 2 modes)
+state/store.js   progression, quêtes et réglages, sauvegardés dans le navigateur (commun aux 2 modes)
+lib/speech.js    voix (MP3 Google si présents, sinon Web Speech API) + sous-titres
+lib/motion.js    animations GSAP des cartes (coupées si les animations sont réduites)
 ```
 
 ```
@@ -46,43 +57,65 @@ public/
   textures/              parquet, plâtre, marbre (Poly Haven, CC0)
   audio/                 voix Google : MP3 + manifest.json (créés par `npm run audio`)
 scripts/
-  generate-audio.mjs     appelle Google Cloud Text-to-Speech
+  generate-audio.mjs     appelle Google Cloud Text-to-Speech (une voix par personnage)
+  export-plan.mjs        écrit blender/plan.json depuis src/data/plan.js
 blender/
-  build_museum.py        génère la base du musée depuis museum.json
+  plan.json              plan généré : volumes, matériaux, repères (ne pas modifier à la main)
+  build_museum.py        construit le musée et le parvis depuis plan.json
   museum.blend           fichier de travail Blender
 src/
   main.jsx, App.jsx      point d'entrée, choix de la page
-  styles.css             tout le style (unités rem, contraste élevé, animations réduites)
+  styles.css             le style commun : identité visuelle, pages, écran titre (unités rem, contraste élevé, animations réduites)
+  quests.css             dialogues, quêtes, ferme de minage, album photo
   data/
     museum.json          LE CONTENU : salles, œuvres, quiz, gardiens
     images.json          photo, texte alternatif et crédit de chaque œuvre et portrait
     narration.js         textes lus par le guide (partagé avec scripts/generate-audio.mjs)
+    plan.js              géométrie : formes des salles, parvis, murs, volumes (aussi lu par Blender)
+    npcs.js              personnages, voix, dialogues, quêtes annexes, règles du minage
     index.js             plan du musée, portes, murs, collisions, progression
+    objective.js         l'objectif en cours dans une salle (œuvres, quiz, porte suivante)
   state/store.js         état global (zustand + localStorage)
   lib/
     speech.js            lecture à voix haute, phrase par phrase
-    router.js            mini-routeur par hash (#/3d, #/visite/…, #/chasse)
+    router.js            mini-routeur par hash (#/3d, #/visite/…, #/chasse, #/quetes)
+    motion.js            GSAP : entrée en cascade et inclinaison des cartes
+    tips.js              astuces de l'écran de chargement
   components/            partagés par les deux modes
     ArtworkSheet.jsx     fiche d'une œuvre
-    Quiz.jsx             quiz, badge, déblocage
+    Quiz.jsx             quiz, badge, déblocage, bandeau « Mission réussie »
+    Home.jsx             écran titre : menu principal, progression
+    LoadingScreen.jsx    écran affiché pendant le téléchargement de la 3D
     Settings.jsx         réglages d'accessibilité
     Credits.jsx          page des crédits (#/credits)
     Hunt.jsx             page de la chasse au trésor (#/chasse)
-    HuntPanel.jsx        règle, lettres, énigmes, coffre (page 2D et fenêtre 3D)
-    Modal, Poster, ListenButton, Subtitles, Header, Home, Mnemo, PageHeading
+    HuntPanel.jsx        règle, lettres, énigmes, coffre (page 2D et rubrique du menu pause en 3D)
+    Quests.jsx           page des quêtes annexes (#/quetes)
+    QuestsPanel.jsx      personnages, quêtes, album photo (page 2D et rubrique du menu pause en 3D)
+    MiningPanel.jsx      ferme de minage : miner, acheter, jauge d'énergie
+    NpcFace.jsx, Toast.jsx   visage d'un personnage, message bref (« Quête terminée »)
+    Modal, Poster, ListenButton, Subtitles, Header, Mnemo, PageHeading
   accessible/Visit2D.jsx visite accessible : plan, salle, œuvre, quiz
   three/                 chargé seulement si on ouvre la visite 3D
-    Museum3D.jsx         canvas + fenêtres (fiche, quiz, chasse)
-    Scene.jsx            architecture, lumières, œuvres, portraits, portes, coffre, poussières
+    Museum3D.jsx         canvas + fenêtres (fiche, quiz, dialogue, ferme de minage, menu pause, écran de départ)
+    Scene.jsx            lumières, œuvres, portraits, portes, coffre, repère de l'objectif
+    World.jsx            ciel du soir, parvis, lanternes, décor de secours si le GLB manque
+    Characters.jsx       personnages, ferme de minage, avatar du visiteur
+    Dialogue.jsx         dialogue avec un personnage : texte, voix, choix
+    actions.js           actions possibles là où on se trouve (clavier et boutons)
     materials.js         matériaux PBR et textures
-    Player.jsx           déplacement clavier / souris / tactile, collisions
-    Hud.jsx              salle en cours, mini-carte, joystick
+    Player.jsx           déplacement clavier / souris / tactile, collisions, caméra RPG ou première personne
+    Hud.jsx              objectif, quêtes en cours, nom du lieu, actions proposées, joystick
+    Radar.jsx            radar centré sur le visiteur (un clic ouvre la carte)
+    PauseMenu.jsx        menu pause : carte, progression, quêtes, chasse, commandes, réglages
+    Briefing.jsx         écran de départ : but et commandes
+    hud.css              style de l'interface 3D
     textures.js          affiches, panneaux et plaques dessinés dans un canvas
     playerState.js       position du joueur
 docs/
   PLANNING.md            plan de travail de la nuit
   BLENDER.md             check-list de modélisation et d'export
-  CREDITS.md             source et licence de chaque photo
+  CREDITS.md             source et licence de chaque photo, et de la police
 ```
 
 ## Format de `museum.json`
@@ -135,7 +168,8 @@ Règles :
 
 - L'ordre des salles dans le fichier est l'ordre de la visite. Une porte relie chaque salle à la suivante : deux salles qui se suivent doivent occuper des cases voisines sur `grid`.
 - Les œuvres s'accrochent toutes seules aux murs sans porte. Quatre œuvres par salle au maximum avec le plan actuel.
-- Après avoir changé `grid`, ou ajouté ou retiré une œuvre, relancer `npm run blender`. Attention : cette commande écrase `museum.blend`.
+- Après avoir changé `grid`, ajouté ou retiré une œuvre, ou touché à `plan.js` ou à la position d'un personnage, relancer `npm run blender`. Attention : cette commande écrase `museum.blend`.
+- La forme d'une salle dépend de sa place dans la visite : pans coupés, angles arrondis, puis alcôves en croix, et ainsi de suite (`shapeOf` dans `plan.js`).
 - Une œuvre `"kind": "projection"` porte un bandeau « Projection » partout. Sa description doit dire que ce n'est pas un fait.
 - Chasse au trésor : les lettres des salles, lues dans l'ordre de la visite, forment le mot du coffre (aujourd'hui « MÉMOIRES »). Changer une lettre change le mot. Une salle sans champ `hunt` ne compte pas dans la chasse. Le coffre est posé dans la dernière salle.
 
@@ -163,9 +197,39 @@ Pour ajouter ou changer une photo :
 
 Une œuvre sans entrée garde son affiche dessinée par le site. Une salle sans portrait est gardée par Mnémo.
 
-## Voix du guide
+## Interface de la visite 3D
+
+| Élément | Rôle |
+|---|---|
+| Écran de départ | le but et les commandes, puis « Commencer la visite » |
+| Objectif (en haut à gauche) | l'étape en cours : entrer au musée, voir les œuvres, réussir le quiz, rejoindre la salle suivante. Les quêtes en cours s'affichent dessous |
+| Vue RPG (en haut à droite) | bascule entre la caméra derrière le personnage et la première personne |
+| Radar (en bas à gauche, en haut à droite sur mobile) | forme des salles et du parvis, œuvres à voir en doré, personnages en losange, portes ouvertes en vert, prochaine étape entourée d'un anneau doré. Un clic ouvre la carte |
+| Anneau doré au sol | la prochaine étape : la grande porte, le portrait du quiz, puis la porte suivante |
+| Personnages | un anneau au sol, une plaque à leur nom et un repère au-dessus de la tête : `!` quête à prendre, `…` en cours, `✓` terminée |
+| Actions (en bas) | ce qu'on peut faire là où on est : parler, lire la fiche, écouter, photographier, redresser un cadre, allumer une lanterne, ouvrir la ferme de minage |
+| Menu pause | carte et téléportation (parvis compris), progression, quêtes, chasse au trésor, commandes, réglages |
+
+Touches : ZQSD ou flèches pour se déplacer, E pour l'action principale (parler, lire la fiche, répondre au quiz), L pour écouter l'œuvre, F pour la photographier, R pour redresser un cadre, V pour changer de vue, M pour la carte, Échap ou P pour le menu. Chaque action a aussi son bouton : tout reste accessible avec Tab et sur écran tactile.
+
+### Quêtes annexes
+
+| Personnage | Où | Quête | Récompense |
+|---|---|---|---|
+| Nour, mineuse de souvenirs | salle 1, près de sa ferme | miner 2 046 satoshis sans saturer le réseau | Mineur solaire |
+| Basile, gardien de nuit | salle 1 | redresser les 3 cadres penchés | Œil du gardien |
+| Inès, photographe | parvis | photographier 5 œuvres | Mémoire partagée |
+| Maël, jardinier | parvis | allumer les 4 lanternes | Allumeur du soir |
+
+La ferme de minage est un petit jeu de gestion : on clique pour miner, on achète des cartes graphiques (plus par clic) et des machines (production chaque seconde), et chaque achat consomme de l'électricité. Si la consommation dépasse la capacité, la production est divisée par deux : il faut des panneaux solaires. Les machines continuent de miner pendant la visite. Rien n'est réellement miné : c'est un compteur dans le navigateur, sans calcul ni réseau.
+
+Personnages, dialogues, quêtes et réglages du minage sont dans `src/data/npcs.js`. Les quêtes se jouent en entier dans la page `#/quetes`, sans la 3D.
+
+## Voix du guide et des personnages
 
 Sans rien faire, le site utilise la voix française du navigateur et choisit la meilleure qui est installée (« Google français » dans Chrome, voix « Natural » dans Edge).
+
+Mnémo garde la voix du guide. Les quatre autres personnages ont chacun un profil (`voice` dans `npcs.js`) : une voix féminine ou masculine, une hauteur et un débit. Avec la voix du navigateur, le résultat dépend des voix françaises installées : s'il n'y en a qu'une, les personnages se distinguent seulement par la hauteur et le débit. Ce sont des personnages de fiction : aucune voix n'imite une personne réelle.
 
 Pour la voix de Google Cloud Text-to-Speech, la même sur tous les appareils :
 
@@ -178,19 +242,24 @@ Pour la voix de Google Cloud Text-to-Speech, la même sur tous les appareils :
 
 3. Lancer `npm run audio`.
 
-Le script écrit un MP3 par texte dans `public/audio/` (58 textes, environ 17 600 caractères), et le site les lit à la place de la voix du navigateur. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
+Le script écrit un MP3 par texte dans `public/audio/` (82 textes, environ 21 600 caractères, dont les 24 répliques des personnages), et le site les lit à la place de la voix du navigateur. Chaque personnage reçoit une voix Google différente, de la même famille que celle du guide. La clé reste sur la machine : elle n'est jamais envoyée dans le site. Quand un texte de `museum.json` change, relancer `npm run audio` : seuls les textes modifiés sont régénérés, et en attendant le site repasse sur la voix du navigateur pour ce texte.
 
 Option : `GOOGLE_TTS_VOICE=fr-FR-Neural2-A` dans `.env.local` impose une voix. Par défaut le script prend la plus naturelle disponible (Chirp 3 HD, puis Studio, Neural2, WaveNet).
 
 ## Accessibilité
 
 - Visite accessible (`#/visite`) : le même contenu et la même progression que la 3D, en pages HTML avec titres, fil d'Ariane et focus placé sur le titre à chaque page.
-- Tout se fait au clavier, y compris en 3D : ZQSD ou flèches, E pour ouvrir l'œuvre proche, Tab pour le plan et le quiz.
+- Tout se fait au clavier, y compris en 3D : ZQSD ou flèches, E pour l'action proche, L, F et R pour les tableaux, V pour la vue, M pour la carte, Échap pour le menu, Tab pour l'objectif, le radar, les actions et le quiz.
+- Le radar, le nom de salle animé et l'anneau au sol sont des aides visuelles : la même information est écrite dans l'objectif et annoncée aux lecteurs d'écran. Avec les animations réduites, le radar garde le nord en haut et ne tourne plus.
+- Personnages et quêtes : la page `#/quetes` donne les mêmes personnages, les mêmes répliques (à lire ou à écouter) et les mêmes quêtes que la 3D, avec un bouton pour chaque geste (redresser un cadre, allumer une lanterne, miner). Le parvis y est décrit en texte. L'album d'Inès affiche chaque photo avec son texte alternatif.
+- Dialogues : le texte s'écrit lettre à lettre à l'écran, mais il est donné en entier, tout de suite, aux lecteurs d'écran. Avec les animations réduites il s'affiche d'un coup. Un bouton « Afficher tout le texte » existe dans tous les cas.
+- Animations GSAP (entrée des cartes, inclinaison au survol, flash de la photo) : elles ne portent aucune information et sont coupées avec les animations réduites.
+- Couleur : un seul doré sur fond sombre. Aucun état n'est donné par la couleur seule (les repères `!`, `…`, `✓` et les libellés disent la même chose).
 - Réglages : taille du texte (100 à 175 %), contraste élevé, animations réduites, sous-titres, vitesse de la voix.
 - `prefers-reduced-motion` est respecté par défaut.
 - Sous-titres : la phrase lue est surlignée dans la fiche, ou affichée dans un bandeau.
 - Chasse au trésor : elle se joue en entier dans les deux modes, au clavier comme au lecteur d'écran. Les énigmes sont des textes (et peuvent être écoutées), la lettre gagnée est annoncée, et le coffre s'ouvre aussi par un bouton, sans avoir à viser en 3D.
-- Audit axe-core (WCAG 2.1 A et AA, bonnes pratiques) : aucune violation sur l'accueil, le plan, une salle, une œuvre, un quiz, la chasse au trésor, la vue 3D et les réglages. À refaire avec Lighthouse sur le site déployé.
+- Audit axe-core (WCAG 2.1 A et AA, bonnes pratiques) : aucune violation sur l'accueil, le plan, une salle, une œuvre, un quiz, la chasse au trésor, les crédits, la vue 3D, l'écran de départ et les rubriques du menu pause, en mode normal et en contraste élevé. Refait après l'ajout des personnages : page des quêtes, dialogue, ferme de minage et vue 3D, en largeur d'ordinateur et de téléphone, en contraste élevé avec les animations réduites. axe ne sait pas mesurer le contraste d'un texte posé sur un dégradé : celui des boutons principaux a été calculé à la main (au moins 6,8 pour 1). À refaire avec Lighthouse sur le site déployé.
 
 ## Déploiement
 
@@ -231,7 +300,8 @@ Le site reste statique et ses chemins sont relatifs : `dist/` peut aussi se dép
 ## Points à vérifier avant le rendu
 
 - GTA VI : la fiche dit que la sortie est « fixée au 19 novembre 2026 ». Confirmer que le jeu est bien sorti et ajuster la phrase.
-- Voix : lancer `npm run audio` avec une clé Google avant le rendu. Le script n'a pas encore tourné avec une vraie clé : écouter deux ou trois fiches après la génération.
+- Voix : lancer `npm run audio` avec une clé Google avant le rendu. Le script n'a pas encore tourné avec une vraie clé : écouter deux ou trois fiches et une réplique de chaque personnage après la génération. Sans cela, écouter au moins les personnages sur la machine de la démo : leurs voix dépendent du navigateur.
+- Personnages et quêtes : faire les quatre quêtes une fois sur un téléphone et au lecteur d'écran. Elles n'ont été testées que dans un navigateur d'ordinateur, y compris en largeur de téléphone.
 - Photos : relire `docs/CREDITS.md` et la page `#/credits`.
 - Chasse au trésor : faire la chasse une fois en entier sur un téléphone avant la démo.
 - Bonus pas encore fait : faux écran d'iPhone 2007.

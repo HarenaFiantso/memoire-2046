@@ -24,6 +24,8 @@ Règle de la nuit : le site en ligne doit marcher à tout moment. On fusionne de
 - Base Blender générée (`museum.blend`) et GLB compressé Draco chargé par le site.
 - Ambiance de jeu : parquet, plâtre et marbre texturés, plafonds à verrière, cadres dorés éclairés, portes coulissantes, portraits des gardiens qui posent les quiz.
 - Vraies photos (Wikimedia Commons) avec page de crédits. Voix Google prête : il reste à lancer `npm run audio` avec une clé.
+- Parvis extérieur au coucher du soleil, salles à pans coupés, arrondies ou en croix, générés depuis `src/data/plan.js`.
+- Cinq personnages avec leur voix, quatre quêtes annexes (minage, cadres, photos, lanternes), vue RPG, actions sur les tableaux. Tout existe aussi dans la page `#/quetes`.
 
 ## Heure par heure
 
@@ -48,13 +50,17 @@ Règle de la nuit : le site en ligne doit marcher à tout moment. On fusionne de
 3. Images des œuvres.
 4. Bonus : faux iPhone (la chasse au trésor est faite).
 
-## Scénario de démo (3 minutes)
+## Scénario de démo (3 à 4 minutes)
 
-1. Accueil : rappeler le sujet en une phrase, écouter Mnémo dix secondes.
-2. Visite 3D : entrer salle 1, montrer une œuvre floue, l'ouvrir, lancer la lecture avec le surlignage.
-   Puis s'approcher du portrait au centre, réussir le quiz et montrer la porte qui s'ouvre.
-3. Ouvrir Réglages, « Tout débloquer (mode démo) », se téléporter salle 7 par la mini-carte, montrer le bandeau « Projection ».
-4. Réglages, « Recommencer la visite », passer en visite accessible : naviguer au clavier seul, agrandir le texte, activer le contraste élevé, réussir un quiz.
-5. Chasse au trésor : la lancer depuis l'accueil, lire l'énigme de la salle 1, ouvrir « La puce Apple M1 » et montrer la lettre gagnée.
+Si le temps manque, sauter l'étape 4 ou l'étape 7.
+
+1. Écran titre : rappeler le sujet en une phrase, montrer le menu et la progression enregistrée.
+2. « Jouer en 3D » : écran de départ (but et commandes), puis « Commencer la visite ». On arrive sur le parvis, en vue RPG. Parler à Mnémo (E) : sa voix, le texte, les choix. Allumer une lanterne en passant.
+3. Entrer par la grande porte. Montrer la salle à pans coupés, l'objectif en haut à gauche et le radar : les œuvres floues y sont en doré. Devant un tableau : E pour la fiche avec la lecture surlignée, F pour le photographier, R pour redresser le cadre penché.
+4. Parler à Nour, ouvrir sa ferme de minage : quelques clics, un achat, la jauge d'énergie qui sature. Dire en une phrase ce que ça raconte (le coût en électricité).
+5. Suivre l'anneau doré jusqu'au portrait, réussir le quiz : bandeau « Mission réussie », puis la porte s'ouvre.
+6. Touche M : la carte. Réglages, « Tout débloquer (mode démo) », se téléporter salle 7, montrer le bandeau « Projection ».
+7. Touche Échap, rubrique « Chasse » : lancer la chasse, lire l'énigme de la salle 1, ouvrir « La puce Apple M1 » et montrer la lettre gagnée.
    Si le temps manque, préparer les sept premières lettres avant la démo et ne trouver que la dernière devant le jury.
-6. Conclure sur la salle d'honneur : ouvrir le coffre, puis les 20 ans de la Nuit de l'Info.
+8. Réglages, « Recommencer la visite », passer en visite accessible : naviguer au clavier seul, agrandir le texte, activer le contraste élevé, réussir un quiz. Ouvrir « Quêtes » : les mêmes personnages et les mêmes quêtes, sans la 3D.
+9. Conclure sur la salle d'honneur : ouvrir le coffre, puis les 20 ans de la Nuit de l'Info.
