@@ -55,11 +55,22 @@ export default function Credits() {
         Parquet, plâtre et marbre : <a href="https://polyhaven.com" target="_blank" rel="noreferrer">Poly Haven</a>,
         licence CC0 (domaine public).
       </p>
-      <h2>Voix</h2>
+      <h2>Police</h2>
+      <p>
+        Titres et boutons : Barlow Condensed, de Jeremy Tribby, licence SIL Open Font License 1.1. La police est servie
+        par le site, sans appel à un service extérieur.
+      </p>
+      <h2>Animations</h2>
+      <p>
+        Animations des cartes : <a href="https://gsap.com" target="_blank" rel="noreferrer">GSAP</a>, sous sa licence
+        standard gratuite. La bibliothèque est servie par le site.
+      </p>
+      <h2>Voix et personnages</h2>
       <p>
         {source === 'google'
           ? 'Voix de synthèse Google Cloud Text-to-Speech.'
-          : 'Voix de synthèse de votre navigateur (Web Speech API).'}
+          : 'Voix de synthèse de votre navigateur (Web Speech API).'}{' '}
+        Mnémo, Nour, Basile, Inès et Maël sont des personnages de fiction : aucune voix n'imite une personne réelle.
       </p>
       <div className="actions">
         <a className="btn" href="#/">

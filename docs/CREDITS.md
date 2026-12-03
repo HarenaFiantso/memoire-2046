@@ -43,3 +43,15 @@ Toutes les images du musée « Mémoire 2046 » proviennent de Wikimedia Commons
 | Présentateur : Elon Musk | Steve Jurvetson | CC BY 2.0 | [File:Elon_Musk_2015.jpg](https://commons.wikimedia.org/wiki/File:Elon_Musk_2015.jpg) |
 | Présentatrice : le robot humanoïde Sophia | ITU Pictures | CC BY 2.0 | [File:Sophia_at_the_AI_for_Good_Global_Summit_2018_(27254369347)_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Sophia_at_the_AI_for_Good_Global_Summit_2018_%2827254369347%29_%28cropped%29.jpg) |
 | Présentateurs : les étudiants | Moniruj | CC0 | [File:WTS_HACKATHON_2024.jpg](https://commons.wikimedia.org/wiki/File:WTS_HACKATHON_2024.jpg) |
+
+## Police
+
+Titres et boutons : [Barlow Condensed](https://github.com/jpt/barlow), de Jeremy Tribby, sous licence SIL Open Font License 1.1. Elle est installée avec le paquet `@fontsource/barlow-condensed` et servie par le site.
+
+## Animations
+
+Les animations des cartes utilisent [GSAP](https://gsap.com) (GreenSock, Webflow), sous sa [licence standard gratuite](https://gsap.com/standard-license). La bibliothèque est servie par le site.
+
+## Personnages
+
+Mnémo, Nour, Basile, Inès et Maël sont des personnages de fiction, modélisés par le code du site. Leurs voix sont des voix de synthèse : aucune n'imite une personne réelle.
