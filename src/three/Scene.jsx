@@ -25,6 +25,7 @@ import { TILTED } from '../data/npcs.js'
 import { objectiveOf } from '../data/objective.js'
 import { prefersReduced, useReducedMotion, useStore } from '../state/store.js'
 import { Avatar, Npcs, Rig } from './Characters.jsx'
+import { Holograms } from './Hologram.jsx'
 import { getMaterials, glowTexture, materialFor, TILE, worldUV } from './materials.js'
 import Player from './Player.jsx'
 import { player } from './playerState.js'
@@ -79,6 +80,7 @@ export default function Scene() {
       <Parvis />
       <Npcs />
       <Rig />
+      <Holograms />
       <Chest />
       <Waypoint />
       <Avatar />
