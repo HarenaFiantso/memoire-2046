@@ -1,0 +1,275 @@
+{
+  "reseaux-sociaux": {
+    "image": "images/reseaux-sociaux.jpg",
+    "alt": "Un smartphone posé sur une table en bois affiche l'écran d'accueil rempli d'icônes d'applications de réseaux sociaux.",
+    "author": "mikemacmarketing",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Social_Media_App_Icons_On_The_Screen_of_A_Smartphone.jpg"
+  },
+  "iphone-2007": {
+    "image": "images/iphone-2007.jpg",
+    "alt": "Un iPhone de première génération posé sur un fond blanc, vu en légère plongée.",
+    "author": "Carl Berkeley",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:IPhone_First_Generation_(cropped).jpg"
+  },
+  "tiktok": {
+    "image": "images/tiktok.jpg",
+    "alt": "Gros plan sur l'écran d'un smartphone où l'icône de l'application TikTok apparaît parmi d'autres applications.",
+    "author": "Solen Feyissa",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TikTok_app.jpg"
+  },
+  "apple-m1": {
+    "image": "images/apple-m1.jpg",
+    "alt": "Un MacBook Apple équipé de la puce M1, vu du dessus sur un fond blanc, écran éteint.",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:MacBook_M1.jpg"
+  },
+  "fin-du-monde-2012": {
+    "image": "images/fin-du-monde-2012.jpg",
+    "alt": "Le Pic de Bugarach, sommet rocheux dominant une campagne verdoyante sous un ciel bleu.",
+    "author": "Vassil",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pech_de_Bugarach_27072014_02.jpg"
+  },
+  "gta-v": {
+    "image": "images/gta-v.jpg",
+    "alt": "Les gratte-ciel du centre-ville de Los Angeles, ville dont s'inspire Los Santos, vus depuis les hauteurs.",
+    "author": "Levi Clancy",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Los_Angeles,_Downtown_Los_Angeles,_California_13.jpg"
+  },
+  "nft": {
+    "image": "images/nft.jpg",
+    "alt": "Salle d'exposition sombre où des tableaux numériques de Beeple, dans des cadres dorés et sur des écrans, sont éclairés.",
+    "author": "sunle",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Beeple-%E5%BE%B7%E5%9F%BA%E8%89%BA%E6%9C%AF%E5%8D%9A%E7%89%A9%E9%A6%863.jpg"
+  },
+  "gta-vi": {
+    "image": "images/gta-vi.jpg",
+    "alt": "Les tours du centre-ville de Miami au bord de la baie de Biscayne, sous un ciel nuageux au coucher du soleil.",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Miami_skyline_across_Biscayne_Bay_01.jpg"
+  },
+  "cdm-2014": {
+    "image": "images/cdm-2014.jpg",
+    "alt": "Les joueurs allemands brandissent le trophée de la Coupe du monde 2014 entourés de leurs supporters.",
+    "author": "Agência Brasil",
+    "license": "CC BY 3.0 BR",
+    "source": "https://commons.wikimedia.org/wiki/File:Germany_players_celebrate_winning_the_2014_FIFA_World_Cup.jpg"
+  },
+  "cdm-2018": {
+    "image": "images/cdm-2018.jpg",
+    "alt": "Les joueurs de l'équipe de France soulèvent le trophée sous une pluie de confettis dorés après la finale de 2018.",
+    "author": "Kremlin.ru (Russian Presidential Press and Information Office)",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:France_champion_of_the_Football_World_Cup_Russia_2018.jpg"
+  },
+  "cdm-2022": {
+    "image": "images/cdm-2022.jpg",
+    "alt": "Lionel Messi en maillot de l'Argentine à la Coupe du monde 2022, le regard tourné vers le terrain.",
+    "author": "Hossein Zohrevand",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lionel-Messi-Argentina-2022-FIFA-World-Cup_sharpness.jpg"
+  },
+  "cdm-2026": {
+    "image": "images/cdm-2026.jpg",
+    "alt": "La façade du MetLife Stadium à East Rutherford (New Jersey), stade qui accueillera la finale de la Coupe du monde 2026.",
+    "author": "Kenneth C. Zirkel",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MetLife_Stadium,_East_Rutherford_New_Jersey.jpg"
+  },
+  "crispr": {
+    "image": "images/crispr.jpg",
+    "alt": "Schéma en 3D de la structure cristalline de Cas9 avec son ARN guide et l'ADN cible, annoté.",
+    "author": "Hiroshi Nishimasu, F. Ann Ran, Patrick D. Hsu, Silvana Konermann, Soraya I. Shehata, Naoshi Dohmae, Ryuichiro Ishitani, Feng Zhang, and Osamu Nureki",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crystal_Structure_of_Cas9_in_Complex_with_Guide_RNA_and_Target_DNA.jpg"
+  },
+  "accord-paris": {
+    "image": "images/accord-paris.jpg",
+    "alt": "Les responsables de la COP21 lèvent les bras, mains jointes, à la tribune après l'adoption de l'Accord de Paris en 2015.",
+    "author": "Arnaud BOUISSOU",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:S%C3%A9ance_pleini%C3%A8re_de_la_COP21_pour_l%E2%80%99adoption_de_l%E2%80%99accord_de_Paris_2015.jpg"
+  },
+  "covid-19": {
+    "image": "images/covid-19.jpg",
+    "alt": "Trois soignants en combinaison de protection et masques posent dans un couloir d'hôpital.",
+    "author": "Javed Anees",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Healthcare_workers_wearing_PPE_03.jpg"
+  },
+  "vaccins-arnm": {
+    "image": "images/vaccins-arnm.jpg",
+    "alt": "Un flacon de vaccin à ARN messager contre le Covid-19 posé sur un tissu blanc.",
+    "author": "Spencerbdavis",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solo-mrna-vaccine-5.jpg"
+  },
+  "alphafold": {
+    "image": "images/alphafold.jpg",
+    "alt": "Rendu en 3D d'une protéine prédite par AlphaFold, en rubans colorés selon le niveau de confiance de la prédiction.",
+    "author": "AlphaFold Monomer v2.0 pipeline",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:GDF15_en_Homo_sapiens_(AlphaFold).png"
+  },
+  "llm": {
+    "image": "images/llm.jpg",
+    "alt": "Une main tient un smartphone dont l'écran affiche le mot ChatGPT, sur un fond gris clair.",
+    "author": "Jernej Furman",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_holding_smartphone_with_ChatGPT_(52917076309).jpg"
+  },
+  "ia-agentique": {
+    "image": "images/ia-agentique.jpg",
+    "alt": "Un grand bras robotisé industriel blanc dessine des motifs dans une étendue de sable.",
+    "author": "Oleg Yunakov",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:KUKA_industrial_robotic_arm_performing_%22The_Beach%22_by_Roy_Nachum_-_02.jpg"
+  },
+  "vibe-coding": {
+    "image": "images/vibe-coding.jpg",
+    "alt": "Une personne tape sur un ordinateur portable dont l'écran affiche du code, sur un bureau en bois.",
+    "author": "Crew",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Programmer_at_work_(Unsplash).jpg"
+  },
+  "fusee-reutilisable": {
+    "image": "images/fusee-reutilisable.jpg",
+    "alt": "Un premier étage de fusée Falcon 9 se pose à la verticale sur une barge en plein océan.",
+    "author": "SpaceX",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Falcon_9_first_stage_landing_on_Droneship.jpg"
+  },
+  "starlink": {
+    "image": "images/starlink.jpg",
+    "alt": "Une pile de satellites Starlink empilés avant leur déploiement, avec la Terre en arrière-plan.",
+    "author": "Official SpaceX Photos",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Starlink_Mission_(47926144123).jpg"
+  },
+  "james-webb": {
+    "image": "images/james-webb.jpg",
+    "alt": "Le miroir primaire doré du télescope spatial James Webb, composé de segments hexagonaux, dans une salle d'essai.",
+    "author": "NASA/MSFC/David Higginbotham",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:James_Webb_Primary_Mirror.jpg"
+  },
+  "neuralink": {
+    "image": "images/neuralink.jpg",
+    "alt": "Un homme coiffé d'un bonnet à électrodes d'interface cerveau-machine sourit devant un stand de démonstration.",
+    "author": "Anders Sandberg",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brain-Computer_Interface_(BCI)_-_FET09_Prague.jpg"
+  },
+  "hologramme": {
+    "image": "images/hologramme.jpg",
+    "alt": "Un homme observe une voiture en fil de fer bleu qui flotte dans un affichage volumétrique en forme de dôme.",
+    "author": "Haggispizza",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Voxon_founder_Gavin_Smith_and_VX1_Display.jpg"
+  },
+  "voiture-volante": {
+    "image": "images/voiture-volante.jpg",
+    "alt": "Un aéronef électrique à décollage vertical Joby, avec ses hélices inclinables, posé sur une piste au crépuscule.",
+    "author": "Harlan Huntington",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Joby_Aviation_S4_experimental_eVTOL_aircraft_at_Edwards_AFB.jpg"
+  },
+  "hoverboard": {
+    "image": "images/hoverboard.jpg",
+    "alt": "Un aimant lévite au-dessus d'un supraconducteur refroidi, illustration de l'effet Meissner.",
+    "author": "Mai-Linh Doan",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Meissner_effect_p1390048.jpg"
+  },
+  "fusion": {
+    "image": "images/fusion.jpg",
+    "alt": "Deux techniciens dans une nacelle à l'intérieur de la chambre d'expériences sphérique du National Ignition Facility.",
+    "author": "Lawrence Livermore National Laboratory",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:NIF_target_chamber_2.jpg"
+  },
+  "ndi-2007": {
+    "image": "images/ndi-2007.jpg",
+    "alt": "Un fin croissant de lune dans le ciel bleu nuit, au-dessus de la silhouette sombre des arbres.",
+    "author": "xlibber",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crescent_Moon_(2558144570).jpg"
+  },
+  "ndi-2026": {
+    "image": "images/ndi-2026.jpg",
+    "alt": "De nombreux participants d'un hackathon travaillent sur leurs ordinateurs portables dans une grande salle.",
+    "author": "Randymcking",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:HackTX_2012_More_Participants.jpg"
+  },
+  "ndi-2046": {
+    "image": "images/ndi-2046.jpg",
+    "alt": "Lever de soleil orangé sur la skyline de Manhattan, vue depuis un quai aménagé au bord de l'eau.",
+    "author": "Pierre Blaché from Paris, France",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunrise_over_Manhattan_(49656019573).jpg"
+  },
+  "host-tech": {
+    "image": "images/host-tech.jpg",
+    "alt": "Portrait de Steve Jobs en 1984, costume sombre, mains jointes, sur un fond rouge.",
+    "author": "Bernard Gotfryd",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_January_1984.jpg"
+  },
+  "host-pop": {
+    "image": "images/host-pop.jpg",
+    "alt": "Portrait de l'artiste numérique Beeple, souriant, un micro à la main, lors de l'Art Basel Miami Beach 2025.",
+    "author": "Jennifer 8. Lee (WikiPortraits)",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Beeple,_Artist,_at_Art_Basel_Miami_Beach_2025_01.jpg"
+  },
+  "host-sport": {
+    "image": "images/host-sport.jpg",
+    "alt": "Portrait de Kylian Mbappé en sweat sombre, le regard baissé.",
+    "author": "Zo Yout",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kylian_Mbapp%C3%A9_(cropped).jpg"
+  },
+  "host-sante": {
+    "image": "images/host-sante.jpg",
+    "alt": "Portrait de Katalin Karikó à lunettes, le menton appuyé sur la main, sur fond noir.",
+    "author": "Christopher Michel",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Katalin_Karik%C3%B3_in_2024_by_Christopher_Michel_01.jpg"
+  },
+  "host-ia": {
+    "image": "images/host-ia.jpg",
+    "alt": "Portrait de Demis Hassabis à lunettes, la tête posée sur la main, sur fond noir.",
+    "author": "Christopher Michel",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis_in_2025_by_Christopher_Michel.jpg"
+  },
+  "host-espace": {
+    "image": "images/host-espace.jpg",
+    "alt": "Portrait d'Elon Musk en veste sombre et chemise grise, souriant légèrement.",
+    "author": "Steve Jurvetson",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Elon_Musk_2015.jpg"
+  },
+  "host-futur": {
+    "image": "images/host-futur.jpg",
+    "alt": "Buste de Sophia, robot humanoïde de Hanson Robotics, au visage réaliste et au crâne transparent.",
+    "author": "ITU Pictures",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sophia_at_the_AI_for_Good_Global_Summit_2018_(27254369347)_(cropped).jpg"
+  },
+  "host-honneur": {
+    "image": "images/host-honneur.jpg",
+    "alt": "Photo de groupe de participants souriants à un hackathon, certains tenant des pièces de puzzle en carton.",
+    "author": "Moniruj",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:WTS_HACKATHON_2024.jpg"
+  }
+}
