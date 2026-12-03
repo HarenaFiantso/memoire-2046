@@ -4,8 +4,11 @@ import Credits from './components/Credits.jsx'
 import Header from './components/Header.jsx'
 import Home from './components/Home.jsx'
 import Hunt from './components/Hunt.jsx'
+import LoadingScreen from './components/LoadingScreen.jsx'
+import Quests from './components/Quests.jsx'
 import Settings from './components/Settings.jsx'
 import Subtitles from './components/Subtitles.jsx'
+import Toast from './components/Toast.jsx'
 import { useRoute } from './lib/router.js'
 import { stop } from './lib/speech.js'
 import { useReducedMotion, useStore } from './state/store.js'
@@ -27,13 +30,19 @@ export default function App() {
     el.dataset.motion = reduced ? 'reduced' : 'full'
   }, [settings.textScale, settings.highContrast, reduced])
 
+  // The mining farm ticks once a second, whatever the page.
+  useEffect(() => {
+    const id = setInterval(() => useStore.getState().mineTick(1), 1000)
+    return () => clearInterval(id)
+  }, [])
+
   // Stop the voice on page change.
   useEffect(() => stop, [key])
 
   let page
   if (parts[0] === '3d') {
     page = (
-      <Suspense fallback={<p className="loading" role="status">Chargement du musée en 3D…</p>}>
+      <Suspense fallback={<LoadingScreen />}>
         <Museum3D />
       </Suspense>
     )
@@ -41,6 +50,8 @@ export default function App() {
     page = <Visit2D parts={parts.slice(1)} />
   } else if (parts[0] === 'chasse') {
     page = <Hunt />
+  } else if (parts[0] === 'quetes') {
+    page = <Quests />
   } else if (parts[0] === 'credits') {
     page = <Credits />
   } else {
@@ -72,6 +83,7 @@ export default function App() {
       )}
       {settingsOpen && <Settings />}
       <Subtitles />
+      <Toast />
     </>
   )
 }
