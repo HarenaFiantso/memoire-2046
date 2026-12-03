@@ -1,0 +1,764 @@
+{
+  "museum": {
+    "name": "Mémoire 2046",
+    "tagline": "Le musée des réussites de l'Humanité, 2006 → 2046",
+    "quizPassScore": 2,
+    "guide": {
+      "name": "Mnémo",
+      "role": "IA humanoïde, guide du musée en 2046",
+      "welcome": "Bienvenue. Je suis Mnémo, votre guide venu de 2046. Vos souvenirs du futur s'effacent : visitez chaque œuvre pour les fixer, puis répondez à mon quiz pour ouvrir la salle suivante."
+    }
+  },
+  "rooms": [
+    {
+      "id": "tech",
+      "number": 1,
+      "name": "Tech & Mobile",
+      "period": "2006 → 2020",
+      "color": "#5cc8ff",
+      "grid": [
+        0,
+        0
+      ],
+      "intro": "Salle 1, Tech et Mobile. En quinze ans, l'ordinateur est passé du bureau à la poche, puis la poche s'est mise à parler au monde entier.",
+      "host": {
+        "name": "Steve Jobs",
+        "role": "cofondateur d'Apple"
+      },
+      "reward": {
+        "badge": "Pouce agile",
+        "icon": "📱",
+        "fragment": "Souvenir fixé : en 2046, plus personne ne dit « téléphone ». On dit simplement « mon écran »."
+      },
+      "artworks": [
+        {
+          "id": "reseaux-sociaux",
+          "title": "Les réseaux sociaux",
+          "year": 2006,
+          "kind": "past",
+          "icon": "💬",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une bulle de discussion, symbole des réseaux sociaux nés au milieu des années 2000.",
+          "description": "En 2006, Facebook s'ouvre à tout le monde et Twitter publie son premier message. En quelques années, des milliards de personnes prennent l'habitude de partager photos, idées et nouvelles en temps réel. Ces réseaux ont permis de garder le lien à distance, de lancer des mouvements citoyens et de donner une voix à des gens qu'on n'entendait pas. Ils ont aussi montré leurs limites : désinformation, harcèlement et temps d'écran. Le musée expose les deux faces, parce qu'une réussite se mesure aussi à ce qu'on apprend d'elle."
+        },
+        {
+          "id": "iphone-2007",
+          "title": "Le premier iPhone",
+          "year": 2007,
+          "kind": "past",
+          "icon": "📱",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un téléphone à écran tactile, symbole du premier iPhone de 2007.",
+          "description": "Le 9 janvier 2007, Steve Jobs présente un appareil qui réunit un téléphone, un baladeur et un navigateur web. Le premier iPhone n'a presque pas de boutons : tout passe par un écran tactile de 3,5 pouces que l'on pilote avec les doigts. À sa sortie, il n'a pas encore de boutique d'applications : l'App Store n'arrive qu'en 2008. Ce téléphone a fixé la forme du smartphone pour les vingt années suivantes."
+        },
+        {
+          "id": "tiktok",
+          "title": "TikTok et la vidéo courte",
+          "year": 2016,
+          "kind": "past",
+          "icon": "🎵",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une note de musique, symbole de l'application de vidéos courtes TikTok.",
+          "description": "En 2016, l'entreprise chinoise ByteDance lance Douyin, puis sa version internationale, TikTok, en 2017. L'application propose des vidéos de quelques secondes, choisies par un algorithme de recommandation plutôt que par la liste de vos amis. Après sa fusion avec Musical.ly en 2018, elle dépasse le milliard d'utilisateurs. Elle a changé la musique, l'humour et même la façon d'apprendre, avec des tutoriels d'une minute."
+        },
+        {
+          "id": "apple-m1",
+          "title": "La puce Apple M1",
+          "year": 2020,
+          "kind": "past",
+          "icon": "🧠",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un processeur, symbole de la puce M1 à architecture ARM.",
+          "description": "En novembre 2020, Apple remplace les processeurs Intel de ses Mac par sa propre puce, la M1, fondée sur l'architecture ARM. Cette architecture équipait déjà les téléphones : elle consomme très peu d'énergie. Résultat : des ordinateurs portables plus rapides, qui chauffent moins et tiennent une journée entière sur batterie. La M1 a prouvé qu'on pouvait gagner en puissance tout en consommant moins, et toute l'industrie a suivi."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "En quelle année le premier iPhone a-t-il été présenté ?",
+          "choices": [
+            "2005",
+            "2007",
+            "2010"
+          ],
+          "answer": 1,
+          "explanation": "Steve Jobs l'a présenté le 9 janvier 2007."
+        },
+        {
+          "question": "Sur quelle architecture repose la puce Apple M1 ?",
+          "choices": [
+            "ARM",
+            "x86 d'Intel",
+            "PowerPC"
+          ],
+          "answer": 0,
+          "explanation": "La M1 est une puce ARM, comme celles des smartphones."
+        },
+        {
+          "question": "Qu'est-ce qui choisit les vidéos que TikTok vous montre ?",
+          "choices": [
+            "La liste de vos amis",
+            "L'ordre alphabétique",
+            "Un algorithme de recommandation"
+          ],
+          "answer": 2,
+          "explanation": "TikTok s'appuie sur un algorithme de recommandation, pas sur votre cercle d'amis."
+        }
+      ]
+    },
+    {
+      "id": "pop",
+      "number": 2,
+      "name": "Jeux vidéo & culture pop",
+      "period": "2012 → 2026",
+      "color": "#ff7ac8",
+      "grid": [
+        1,
+        0
+      ],
+      "intro": "Salle 2, Jeux vidéo et culture pop. Ici, on expose ce qui a fait rêver, jouer et parfois paniquer la planète.",
+      "host": {
+        "name": "Beeple",
+        "role": "artiste numérique"
+      },
+      "reward": {
+        "badge": "Joueur légendaire",
+        "icon": "🎮",
+        "fragment": "Souvenir fixé : en 2046, les mondes virtuels se visitent en famille, comme on allait au cinéma."
+      },
+      "artworks": [
+        {
+          "id": "fin-du-monde-2012",
+          "title": "La fin du monde qui n'a pas eu lieu",
+          "year": 2012,
+          "kind": "past",
+          "icon": "🌍",
+          "image": null,
+          "alt": "Affiche de l'œuvre : la Terre, toujours là après le 21 décembre 2012.",
+          "description": "Le 21 décembre 2012, un cycle du calendrier maya se termine, et une rumeur mondiale annonce la fin du monde. Des curieux affluent vers le village de Bugarach, dans l'Aude, censé être épargné. La NASA publie des explications pour rassurer le public : aucun astre ne menace la Terre. Le 22 décembre, tout le monde se réveille. Cette pièce de notre collection insolite rappelle qu'une information se vérifie avant de se partager."
+        },
+        {
+          "id": "gta-v",
+          "title": "Grand Theft Auto V",
+          "year": 2013,
+          "kind": "past",
+          "icon": "🎮",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une manette de jeu, symbole du jeu vidéo GTA V.",
+          "description": "Sorti le 17 septembre 2013, GTA V propose une ville ouverte immense, Los Santos, et trois personnages que l'on incarne tour à tour. Le jeu rapporte un milliard de dollars en trois jours, un record pour un produit culturel à l'époque. Il s'est vendu à plus de 200 millions d'exemplaires, sur trois générations de consoles. Son mode en ligne est resté actif pendant plus de dix ans. Il montre qu'un jeu vidéo peut être une œuvre collective de milliers d'artistes et d'ingénieurs."
+        },
+        {
+          "id": "nft",
+          "title": "Les NFT",
+          "year": 2021,
+          "kind": "past",
+          "icon": "🖼️",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un tableau encadré, symbole des œuvres numériques vendues sous forme de NFT.",
+          "description": "Un NFT est un certificat numérique, inscrit dans une blockchain, qui atteste qu'on possède un objet numérique. En mars 2021, une œuvre de l'artiste Beeple est vendue 69 millions de dollars aux enchères chez Christie's. Une fièvre mondiale suit, puis le marché s'effondre dès 2022. Cette pièce de la collection insolite garde une idée utile : prouver l'authenticité d'un objet numérique. Elle rappelle aussi qu'une mode n'est pas toujours un progrès."
+        },
+        {
+          "id": "gta-vi",
+          "title": "Grand Theft Auto VI",
+          "year": 2026,
+          "kind": "past",
+          "icon": "🌴",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un palmier, symbole de la Floride fictive de GTA VI.",
+          "description": "Sa première bande-annonce, en décembre 2023, bat des records d'audience en vingt-quatre heures. Le jeu se déroule à Vice City, dans un État inspiré de la Floride, avec deux héros : Lucia et Jason. Après deux reports, sa sortie est fixée au 19 novembre 2026, treize ans après GTA V. Rarement une œuvre aura été autant attendue. Elle illustre le temps et le soin que demande aujourd'hui la création d'un monde virtuel."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Que s'est-il passé le 21 décembre 2012 ?",
+          "choices": [
+            "Une comète a frôlé la Terre",
+            "Rien : la fin du monde annoncée n'a pas eu lieu",
+            "Internet s'est arrêté une journée"
+          ],
+          "answer": 1,
+          "explanation": "Un cycle du calendrier maya se terminait, rien de plus."
+        },
+        {
+          "question": "Combien GTA V a-t-il rapporté en trois jours ?",
+          "choices": [
+            "Un million de dollars",
+            "Cent millions de dollars",
+            "Un milliard de dollars"
+          ],
+          "answer": 2,
+          "explanation": "Un milliard de dollars en trois jours, un record en 2013."
+        },
+        {
+          "question": "Qu'est-ce qu'un NFT ?",
+          "choices": [
+            "Un certificat numérique de propriété",
+            "Une console de jeu",
+            "Un format de vidéo"
+          ],
+          "answer": 0,
+          "explanation": "C'est un certificat inscrit dans une blockchain."
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "number": 3,
+      "name": "Sport",
+      "period": "2014 → 2026",
+      "color": "#7be07b",
+      "grid": [
+        2,
+        0
+      ],
+      "intro": "Salle 3, Sport. Quatre Coupes du monde de football, quatre moments où la planète a regardé dans la même direction.",
+      "host": {
+        "name": "Kylian Mbappé",
+        "role": "champion du monde 2018"
+      },
+      "reward": {
+        "badge": "Ballon d'étoiles",
+        "icon": "⚽",
+        "fragment": "Souvenir fixé : en 2046, la finale se regarde en hologramme, au milieu du salon."
+      },
+      "artworks": [
+        {
+          "id": "cdm-2014",
+          "title": "Coupe du monde 2014",
+          "year": 2014,
+          "kind": "past",
+          "icon": "🥅",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une cage de but, symbole de la Coupe du monde 2014 et de la technologie sur la ligne de but.",
+          "description": "La Coupe du monde 2014 se joue au Brésil. L'Allemagne remporte son quatrième titre en battant l'Argentine 1 à 0, grâce à un but de Mario Götze en prolongation. En demi-finale, elle avait battu le Brésil 7 à 1, un score resté dans toutes les mémoires. C'est aussi la première Coupe du monde où une technologie vérifie si le ballon a franchi la ligne de but."
+        },
+        {
+          "id": "cdm-2018",
+          "title": "Coupe du monde 2018",
+          "year": 2018,
+          "kind": "past",
+          "icon": "⭐",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une étoile, symbole du deuxième titre mondial de la France en 2018.",
+          "description": "En 2018, la Coupe du monde a lieu en Russie. La France bat la Croatie 4 à 2 en finale et gagne sa deuxième étoile, vingt ans après 1998. Kylian Mbappé, 19 ans, marque en finale. C'est la première Coupe du monde avec l'assistance vidéo à l'arbitrage, la VAR. Des millions de personnes fêtent la victoire dans les rues de France."
+        },
+        {
+          "id": "cdm-2022",
+          "title": "Coupe du monde 2022",
+          "year": 2022,
+          "kind": "past",
+          "icon": "🏆",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un trophée, symbole de la victoire de l'Argentine en 2022.",
+          "description": "La Coupe du monde 2022 se joue au Qatar, en novembre et décembre, une première. La finale entre l'Argentine et la France se termine sur le score de 3 à 3, et l'Argentine gagne aux tirs au but. Lionel Messi marque deux fois, Kylian Mbappé trois fois. Beaucoup la considèrent comme la plus belle finale de l'histoire. Messi remporte enfin le trophée qui manquait à sa carrière."
+        },
+        {
+          "id": "cdm-2026",
+          "title": "Coupe du monde 2026",
+          "year": 2026,
+          "kind": "past",
+          "icon": "🌎",
+          "image": null,
+          "alt": "Affiche de l'œuvre : le continent américain, hôte de la Coupe du monde 2026 gagnée par l'Espagne.",
+          "description": "En 2026, la Coupe du monde est organisée par trois pays : les États-Unis, le Canada et le Mexique. Pour la première fois, 48 équipes participent, pour 104 matchs. Le 19 juillet, près de New York, l'Espagne bat l'Argentine 1 à 0 en prolongation, sur un but de Ferran Torres. C'est le deuxième titre mondial de l'Espagne, après celui de 2010. Kylian Mbappé termine meilleur buteur du tournoi."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Qui a gagné la Coupe du monde 2018 ?",
+          "choices": [
+            "La France",
+            "La Croatie",
+            "L'Allemagne"
+          ],
+          "answer": 0,
+          "explanation": "La France a battu la Croatie 4 à 2."
+        },
+        {
+          "question": "Comment s'est terminée la finale de 2022 ?",
+          "choices": [
+            "Par un but en or",
+            "Aux tirs au but, après un 3 à 3",
+            "Par forfait"
+          ],
+          "answer": 1,
+          "explanation": "L'Argentine a gagné aux tirs au but contre la France."
+        },
+        {
+          "question": "Combien d'équipes ont participé à la Coupe du monde 2026 ?",
+          "choices": [
+            "32",
+            "40",
+            "48"
+          ],
+          "answer": 2,
+          "explanation": "48 équipes, une première, dans trois pays hôtes."
+        }
+      ]
+    },
+    {
+      "id": "sante",
+      "number": 4,
+      "name": "Santé & société",
+      "period": "2012 → 2020",
+      "color": "#ffb35c",
+      "grid": [
+        3,
+        0
+      ],
+      "intro": "Salle 4, Santé et société. Des moments difficiles, et la preuve que la science et la coopération savent y répondre.",
+      "host": {
+        "name": "Katalin Karikó",
+        "role": "prix Nobel de médecine 2023"
+      },
+      "reward": {
+        "badge": "Cœur solidaire",
+        "icon": "🧬",
+        "fragment": "Souvenir fixé : en 2046, un vaccin se conçoit en quelques semaines, et il est partagé avec tous les pays."
+      },
+      "artworks": [
+        {
+          "id": "crispr",
+          "title": "Les ciseaux génétiques CRISPR",
+          "year": 2012,
+          "kind": "past",
+          "icon": "🧬",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une double hélice d'ADN, symbole des ciseaux génétiques CRISPR.",
+          "description": "En 2012, Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de couper l'ADN à un endroit précis : CRISPR-Cas9. On parle de « ciseaux génétiques ». Leur découverte reçoit le prix Nobel de chimie en 2020. Fin 2023, un premier traitement fondé sur cette technique est autorisé contre la drépanocytose, une maladie du sang. C'est le début d'une médecine qui corrige la cause d'une maladie, pas seulement ses symptômes."
+        },
+        {
+          "id": "accord-paris",
+          "title": "L'Accord de Paris",
+          "year": 2015,
+          "kind": "past",
+          "icon": "🌱",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une jeune pousse, symbole de l'Accord de Paris sur le climat.",
+          "description": "Le 12 décembre 2015, à la fin de la COP21, 195 pays adoptent l'Accord de Paris. Ils s'engagent à maintenir le réchauffement de la planète nettement sous 2 °C, et si possible à 1,5 °C. C'est la première fois que presque tous les États du monde signent un même texte sur le climat. L'accord ne règle pas tout, mais il fixe un cap commun que chaque pays doit revoir à la hausse tous les cinq ans."
+        },
+        {
+          "id": "covid-19",
+          "title": "La pandémie de Covid-19",
+          "year": 2020,
+          "kind": "past",
+          "icon": "😷",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un visage portant un masque, symbole de la pandémie de Covid-19.",
+          "description": "Le 11 mars 2020, l'Organisation mondiale de la santé déclare que le Covid-19 est une pandémie. En quelques semaines, la moitié de l'humanité est confinée. La maladie cause des millions de morts et bouleverse l'école, le travail et les hôpitaux. Ce n'est pas la pandémie que le musée célèbre, mais la réponse : les soignants, l'entraide entre voisins, et des chercheurs du monde entier qui partagent leurs données en temps réel."
+        },
+        {
+          "id": "vaccins-arnm",
+          "title": "Les vaccins à ARN messager",
+          "year": 2020,
+          "kind": "past",
+          "icon": "💉",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une seringue, symbole des vaccins à ARN messager.",
+          "description": "En décembre 2020, moins d'un an après l'identification du virus, les premiers vaccins à ARN messager sont autorisés. Au lieu d'injecter un virus affaibli, on donne aux cellules une recette temporaire pour fabriquer une protéine du virus, que le corps apprend à reconnaître. Cette technique repose sur trente ans de recherche, notamment celle de Katalin Karikó et Drew Weissman, prix Nobel de médecine en 2023. Elle ouvre la voie à des vaccins contre d'autres maladies, y compris certains cancers."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "À quoi sert l'outil CRISPR-Cas9 ?",
+          "choices": [
+            "À couper l'ADN à un endroit précis",
+            "À mesurer la température",
+            "À photographier les cellules"
+          ],
+          "answer": 0,
+          "explanation": "On le surnomme les « ciseaux génétiques »."
+        },
+        {
+          "question": "Combien de temps après l'identification du virus les premiers vaccins à ARN messager ont-ils été autorisés ?",
+          "choices": [
+            "Dix ans",
+            "Cinq ans",
+            "Moins d'un an"
+          ],
+          "answer": 2,
+          "explanation": "Moins d'un an, grâce à trente ans de recherche préalable."
+        },
+        {
+          "question": "Quel est l'objectif de l'Accord de Paris ?",
+          "choices": [
+            "Interdire les voitures",
+            "Limiter le réchauffement nettement sous 2 °C",
+            "Créer une monnaie mondiale"
+          ],
+          "answer": 1,
+          "explanation": "Nettement sous 2 °C, et si possible à 1,5 °C."
+        }
+      ]
+    },
+    {
+      "id": "ia",
+      "number": 5,
+      "name": "Intelligence artificielle",
+      "period": "2020 → 2025",
+      "color": "#b99cff",
+      "grid": [
+        3,
+        1
+      ],
+      "intro": "Salle 5, Intelligence artificielle. C'est un peu mon album de famille : voici mes ancêtres.",
+      "host": {
+        "name": "Demis Hassabis",
+        "role": "prix Nobel de chimie 2024"
+      },
+      "reward": {
+        "badge": "Esprit augmenté",
+        "icon": "🤖",
+        "fragment": "Souvenir fixé : en 2046, chaque élève a un tuteur IA, et les professeurs ont enfin le temps d'écouter."
+      },
+      "artworks": [
+        {
+          "id": "alphafold",
+          "title": "AlphaFold et les protéines",
+          "year": 2020,
+          "kind": "past",
+          "icon": "🔬",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un microscope, symbole d'AlphaFold et de la recherche sur les protéines.",
+          "description": "Depuis cinquante ans, les biologistes cherchaient à prédire la forme d'une protéine à partir de sa formule. En 2020, l'IA AlphaFold, de Google DeepMind, y parvient avec une précision proche de celle des expériences de laboratoire. Elle publie ensuite gratuitement la structure de plus de 200 millions de protéines. Ses créateurs, Demis Hassabis et John Jumper, reçoivent le prix Nobel de chimie en 2024. Cette IA accélère la recherche de médicaments dans le monde entier."
+        },
+        {
+          "id": "llm",
+          "title": "Les grands modèles de langage",
+          "year": 2022,
+          "kind": "past",
+          "icon": "💡",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une ampoule, symbole des grands modèles de langage.",
+          "description": "Un grand modèle de langage, ou LLM, est une IA entraînée sur d'immenses quantités de texte pour prédire le mot suivant. Cette idée repose sur l'architecture « Transformer », publiée par des chercheurs de Google en 2017. Le 30 novembre 2022, ChatGPT met un LLM entre les mains du grand public et atteint 100 millions d'utilisateurs en deux mois. Rédiger, traduire, résumer, expliquer : l'ordinateur comprend enfin nos phrases de tous les jours."
+        },
+        {
+          "id": "ia-agentique",
+          "title": "L'IA agentique",
+          "year": 2025,
+          "kind": "past",
+          "icon": "🤖",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un robot, symbole des agents d'intelligence artificielle.",
+          "description": "À partir de 2025, les IA ne se contentent plus de répondre : elles agissent. Un agent reçoit un objectif, le découpe en étapes, utilise des outils comme un navigateur ou un terminal, puis vérifie son propre travail. Des protocoles ouverts leur permettent de se brancher sur les logiciels existants. L'humain garde le rôle le plus important : fixer le but, donner les limites et valider le résultat."
+        },
+        {
+          "id": "vibe-coding",
+          "title": "Le vibe coding",
+          "year": 2025,
+          "kind": "past",
+          "icon": "🎧",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un casque audio, symbole du vibe coding, la programmation en langage naturel.",
+          "description": "En février 2025, le chercheur Andrej Karpathy invente l'expression « vibe coding » : décrire en langage courant ce que l'on veut, et laisser l'IA écrire le code. L'expression est élue mot de l'année 2025 par le dictionnaire Collins. Des personnes qui n'ont jamais programmé peuvent créer leur propre application. Les développeurs, eux, passent plus de temps à concevoir et à vérifier. Ce musée a d'ailleurs été construit en une seule nuit, avec l'aide d'une IA."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Que fait un grand modèle de langage, à la base ?",
+          "choices": [
+            "Il recopie Internet",
+            "Il prédit le mot suivant",
+            "Il lit dans les pensées"
+          ],
+          "answer": 1,
+          "explanation": "Il est entraîné à prédire le mot suivant dans un texte."
+        },
+        {
+          "question": "Quelle est la particularité d'une IA agentique ?",
+          "choices": [
+            "Elle agit par étapes avec des outils",
+            "Elle n'a pas besoin d'électricité",
+            "Elle ne parle que l'anglais"
+          ],
+          "answer": 0,
+          "explanation": "Un agent planifie, utilise des outils et vérifie son travail."
+        },
+        {
+          "question": "Quel problème scientifique AlphaFold a-t-il résolu ?",
+          "choices": [
+            "Le calcul de la météo",
+            "La traduction du latin",
+            "La prédiction de la forme des protéines"
+          ],
+          "answer": 2,
+          "explanation": "AlphaFold prédit la structure en 3D des protéines."
+        }
+      ]
+    },
+    {
+      "id": "espace",
+      "number": 6,
+      "name": "Visionnaires & espace",
+      "period": "2015 → 2024",
+      "color": "#6fe3d6",
+      "grid": [
+        2,
+        1
+      ],
+      "intro": "Salle 6, Visionnaires et espace. Des paris jugés impossibles, tenus par des milliers d'ingénieurs.",
+      "host": {
+        "name": "Elon Musk",
+        "role": "fondateur de SpaceX"
+      },
+      "reward": {
+        "badge": "Tête dans les étoiles",
+        "icon": "🚀",
+        "fragment": "Souvenir fixé : en 2046, des équipes se relaient toute l'année dans une base installée sur la Lune."
+      },
+      "artworks": [
+        {
+          "id": "fusee-reutilisable",
+          "title": "Elon Musk et la fusée réutilisable",
+          "year": 2015,
+          "kind": "past",
+          "icon": "🚀",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une fusée, symbole du lanceur réutilisable Falcon 9 de SpaceX.",
+          "description": "Elon Musk fonde SpaceX en 2002 avec une idée : une fusée devrait resservir, comme un avion. Le 21 décembre 2015, pour la première fois, le premier étage d'une fusée Falcon 9 revient se poser à la verticale après avoir envoyé des satellites en orbite. Jusque-là, chaque fusée était détruite après un seul vol. Cet exploit, réalisé par des milliers d'ingénieurs, a fortement réduit le coût d'accès à l'espace."
+        },
+        {
+          "id": "starlink",
+          "title": "Starlink",
+          "year": 2019,
+          "kind": "past",
+          "icon": "🛰️",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un satellite, symbole de la constellation Starlink.",
+          "description": "En mai 2019, SpaceX lance les 60 premiers satellites de Starlink. L'idée : placer des milliers de petits satellites en orbite basse pour fournir Internet partout sur Terre. Des villages isolés, des navires et des zones touchées par des catastrophes peuvent ainsi se connecter. Cette constellation pose aussi des questions nouvelles, comme l'encombrement de l'orbite et la gêne pour l'observation du ciel."
+        },
+        {
+          "id": "james-webb",
+          "title": "Le télescope James Webb",
+          "year": 2021,
+          "kind": "past",
+          "icon": "🔭",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un télescope, symbole du télescope spatial James Webb.",
+          "description": "Le 25 décembre 2021, une fusée Ariane 5 décolle de Kourou, en Guyane, avec à son bord le télescope spatial James Webb. Son miroir doré de 6,5 mètres se déplie dans l'espace, à 1,5 million de kilomètres de la Terre. Il observe en infrarouge la lumière des toutes premières galaxies, émise il y a plus de 13 milliards d'années. Ce projet réunit les agences spatiales américaine, européenne et canadienne."
+        },
+        {
+          "id": "neuralink",
+          "title": "Neuralink",
+          "year": 2024,
+          "kind": "past",
+          "icon": "🧠",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un cerveau, symbole de l'implant cérébral de Neuralink.",
+          "description": "En janvier 2024, l'entreprise Neuralink pose pour la première fois son implant dans le cerveau d'un patient. Cet homme, paralysé, parvient à déplacer un curseur d'ordinateur et à jouer aux échecs par la pensée. L'implant capte les signaux des neurones grâce à des fils plus fins qu'un cheveu. Cette technologie soulève des questions d'éthique et de sécurité. Elle donne aussi l'espoir de rendre de l'autonomie aux personnes paralysées."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Qu'a réussi la fusée Falcon 9 en décembre 2015 ?",
+          "choices": [
+            "Se poser sur Mars",
+            "Revenir se poser à la verticale",
+            "Voler sans carburant"
+          ],
+          "answer": 1,
+          "explanation": "Son premier étage est revenu se poser, prêt à resservir."
+        },
+        {
+          "question": "À quoi sert la constellation Starlink ?",
+          "choices": [
+            "À prévoir la météo",
+            "À éclairer les villes la nuit",
+            "À fournir Internet partout sur Terre"
+          ],
+          "answer": 2,
+          "explanation": "Des milliers de satellites fournissent un accès à Internet."
+        },
+        {
+          "question": "D'où a décollé le télescope James Webb ?",
+          "choices": [
+            "De Kourou, en Guyane",
+            "De Floride",
+            "Du Kazakhstan"
+          ],
+          "answer": 0,
+          "explanation": "Il a décollé de Kourou à bord d'une fusée Ariane 5."
+        }
+      ]
+    },
+    {
+      "id": "futur",
+      "number": 7,
+      "name": "Le futur",
+      "period": "2027 → 2046",
+      "color": "#ffe066",
+      "grid": [
+        1,
+        1
+      ],
+      "intro": "Salle 7, le futur. Attention : tout ce qui suit est une projection, un souvenir de 2046 qui n'a pas encore eu lieu. À vous de le construire.",
+      "host": {
+        "name": "Mnémo",
+        "role": "IA humanoïde de 2046"
+      },
+      "reward": {
+        "badge": "Voyageur du temps",
+        "icon": "⏳",
+        "fragment": "Souvenir fixé : le futur n'est pas écrit. Ce que vous avez vu en 2046 est une possibilité, pas une promesse."
+      },
+      "artworks": [
+        {
+          "id": "hologramme",
+          "title": "L'hologramme du quotidien",
+          "year": 2031,
+          "kind": "projection",
+          "icon": "✨",
+          "image": null,
+          "alt": "Affiche de l'œuvre : des étincelles, symbole d'une image en relief qui flotte dans l'air.",
+          "description": "Ceci est une projection, pas un fait. En 2026, les écrans capables d'afficher une image en relief sans lunettes existent déjà, mais restent petits et coûteux. Dans notre souvenir de 2046, ils deviennent courants vers 2031 : on appelle ses grands-parents et ils apparaissent assis dans le salon. Les chirurgiens répètent une opération sur le cœur en relief du patient. Les élèves font le tour d'un volcan posé sur leur table."
+        },
+        {
+          "id": "voiture-volante",
+          "title": "La voiture volante",
+          "year": 2036,
+          "kind": "projection",
+          "icon": "🚁",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un appareil à hélices, symbole du taxi volant électrique.",
+          "description": "Ceci est une projection, pas un fait. Dans les années 2020, plusieurs entreprises testent des taxis volants électriques à décollage vertical. Dans notre souvenir de 2046, les premières lignes régulières ouvrent vers 2036 entre les aéroports et les centres-villes. Ces appareils sont silencieux, pilotés par une IA et partagés, comme un bus. La vraie réussite n'est pas de voler : c'est d'avoir rendu ce transport sûr, propre et accessible aux personnes en fauteuil roulant."
+        },
+        {
+          "id": "hoverboard",
+          "title": "Le hoverboard",
+          "year": 2040,
+          "kind": "projection",
+          "icon": "🛹",
+          "image": null,
+          "alt": "Affiche de l'œuvre : une planche de skateboard, symbole de la planche à lévitation.",
+          "description": "Le point de départ est réel : en 2015, Lexus présente « Slide », une planche qui flotte à quelques centimètres du sol. Elle utilise des supraconducteurs refroidis à l'azote liquide, au-dessus d'une piste garnie d'aimants. La suite est une projection : dans notre souvenir de 2046, des matériaux supraconducteurs à température ambiante rendent la lévitation abordable vers 2040. Les skateparks s'équipent de pistes magnétiques, puis les entrepôts et les hôpitaux, pour déplacer des charges sans frottement."
+        },
+        {
+          "id": "fusion",
+          "title": "L'énergie de fusion",
+          "year": 2044,
+          "kind": "projection",
+          "icon": "☀️",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un soleil, symbole de l'énergie de fusion nucléaire.",
+          "description": "Le point de départ est réel : en décembre 2022, un laboratoire américain obtient pour la première fois une réaction de fusion qui libère plus d'énergie que celle apportée par ses lasers. La suite est une projection : dans notre souvenir de 2046, la première centrale à fusion alimente une ville en 2044. Elle reproduit la réaction qui fait briller le Soleil, sans émettre de gaz à effet de serre. Il aura fallu près d'un siècle de recherche et la coopération de dizaines de pays."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Les œuvres de cette salle sont…",
+          "choices": [
+            "Des faits historiques",
+            "Des projections, à construire",
+            "Des publicités"
+          ],
+          "answer": 1,
+          "explanation": "Ce sont des projections : le futur reste à construire."
+        },
+        {
+          "question": "Quel prototype réel de 2015 a inspiré le hoverboard ?",
+          "choices": [
+            "Le « Slide » de Lexus",
+            "La Model S de Tesla",
+            "Le Concorde"
+          ],
+          "answer": 0,
+          "explanation": "Lexus a présenté sa planche à lévitation « Slide » en 2015."
+        },
+        {
+          "question": "Quelle réaction l'énergie de fusion reproduit-elle ?",
+          "choices": [
+            "Celle d'une pile électrique",
+            "Celle d'un volcan",
+            "Celle qui fait briller le Soleil"
+          ],
+          "answer": 2,
+          "explanation": "La fusion est la réaction qui a lieu au cœur du Soleil."
+        }
+      ]
+    },
+    {
+      "id": "honneur",
+      "number": 8,
+      "name": "La Nuit de l'Info",
+      "period": "2007 → 2046",
+      "color": "#ffd24a",
+      "grid": [
+        0,
+        1
+      ],
+      "intro": "Salle d'honneur. Vous êtes arrivés au bout de la visite. Cette dernière salle est consacrée à une aventure humaine un peu spéciale : la vôtre.",
+      "host": {
+        "name": "Les Nuitudiants",
+        "role": "vingt ans de nuits blanches"
+      },
+      "reward": {
+        "badge": "Nuitudiant d'honneur",
+        "icon": "🌙",
+        "fragment": "Tous vos souvenirs sont fixés. Le musée est complet. Il ne reste plus qu'à construire l'avenir que vous avez aperçu."
+      },
+      "artworks": [
+        {
+          "id": "ndi-2007",
+          "title": "La première Nuit de l'Info",
+          "year": 2007,
+          "kind": "past",
+          "icon": "🌙",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un croissant de lune, symbole de la Nuit de l'Info.",
+          "description": "La Nuit de l'Info naît en 2007. Le principe n'a pas changé depuis : des équipes d'étudiants ont une seule nuit, du coucher au lever du soleil, pour développer une application web sur un sujet révélé au dernier moment. Des entreprises et des associations proposent des défis en parallèle. On y apprend à travailler en équipe, à tenir un délai et à présenter son travail. On y apprend aussi à partager une pizza à trois heures du matin."
+        },
+        {
+          "id": "ndi-2026",
+          "title": "La 20e édition",
+          "year": 2026,
+          "kind": "past",
+          "icon": "🎂",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un gâteau d'anniversaire, symbole de la vingtième édition de la Nuit de l'Info.",
+          "description": "Dans la nuit du 3 au 4 décembre 2026, la Nuit de l'Info fête sa vingtième édition. Pour cet anniversaire, il n'y a pas un sujet mais trois : deux anciens et un nouveau. Le nouveau demande d'imaginer le musée des réussites de l'Humanité entre 2006 et 2046. Vous êtes en train de le visiter. Vingt ans de créativité, de partage et de convivialité, par des milliers d'étudiantes et d'étudiants."
+        },
+        {
+          "id": "ndi-2046",
+          "title": "La 40e édition",
+          "year": 2046,
+          "kind": "projection",
+          "icon": "🌅",
+          "image": null,
+          "alt": "Affiche de l'œuvre : un lever de soleil, symbole de la fin d'une Nuit de l'Info en 2046.",
+          "description": "Ceci est une projection, pas un fait. Dans notre souvenir de 2046, la Nuit de l'Info fête sa quarantième édition. Les équipes mêlent des étudiants, des retraités et des IA, et se retrouvent en hologramme d'un continent à l'autre. Le sujet change chaque année, mais la règle reste la même : une nuit, une équipe, une idée utile aux autres. Et au lever du soleil, tout le monde applaudit tout le monde."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "En quelle année a eu lieu la première Nuit de l'Info ?",
+          "choices": [
+            "2007",
+            "1999",
+            "2015"
+          ],
+          "answer": 0,
+          "explanation": "La première édition date de 2007."
+        },
+        {
+          "question": "Combien de temps dure la Nuit de l'Info ?",
+          "choices": [
+            "Une semaine",
+            "Une heure",
+            "Une nuit, du coucher au lever du soleil"
+          ],
+          "answer": 2,
+          "explanation": "Une seule nuit, du coucher au lever du soleil."
+        },
+        {
+          "question": "Quelle édition est fêtée en 2026 ?",
+          "choices": [
+            "La 10e",
+            "La 20e",
+            "La 50e"
+          ],
+          "answer": 1,
+          "explanation": "2026 est la vingtième édition."
+        }
+      ]
+    }
+  ]
+}
